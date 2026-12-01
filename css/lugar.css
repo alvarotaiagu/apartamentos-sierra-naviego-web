@@ -1,0 +1,217 @@
+/* ------------------------------------------------------------------
+   Apartamentos Sierra · lugar.css · «La vuelta por Villajur» (agente Lugar 3D)
+   Todo va bajo .lv (la clase que js/lugar.js pone en [data-modulo="lugar"]) y con el
+   prefijo lv__ (Web usa lugar__* en su cabecera y su respaldo: no se pisan).
+   Lee las variables comunes de #lugar (las define Web; sección oscura); los valores de
+   detrás son de respaldo. El escenario del 3D lleva sus propios colores (texto claro
+   sobre la imagen, con velos). Ningún texto se apaga con opacidad: se apaga con color.
+   ------------------------------------------------------------------ */
+.lv {
+  --lv-fondo: var(--fondo, #1c1f22);
+  --lv-sup: var(--superficie, #262b2f);
+  --lv-texto: var(--texto, #efece6);
+  --lv-suave: var(--texto-suave, #bdb8b0);
+  --lv-marca: var(--marca, #6D2A13);
+  /* el granate de la marca no se lee sobre la pizarra: para trazos y texto se aclara (WCAG ≥ 4,5 sobre #1c1f22) */
+  --lv-trazo: var(--lugar-trazo, #d98a64);
+  --lv-trazo-texto: var(--lugar-trazo-texto, #e9a582);
+  --lv-sobre-trazo: #1b1d20;
+  --lv-agua: #8fb4bd;
+  --lv-linea: var(--linea, #3b4246);
+  --lv-tit: var(--letra-titular, Georgia, 'Times New Roman', serif);
+  --lv-txt: var(--letra-texto, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  --lv-cif: var(--letra-cifras, var(--letra-texto, system-ui, -apple-system, 'Segoe UI', sans-serif));
+  --lv-foco: var(--foco, #fff);
+  --lv-arriba: var(--cabecera, 0px);
+  --lv-pista: 700vh;
+  position: relative;
+  color: var(--lv-texto);
+  font-family: var(--lv-txt);
+}
+.lv *, .lv *::before, .lv *::after { box-sizing: border-box; }
+.lv p, .lv ol, .lv figure { margin: 0; }
+.lv ol { padding: 0; list-style: none; }
+.lv[data-modo="3d"] .lv__planob { display: none; }
+.lv[data-modo="plano"] .lv__pista { display: none; }
+.lv__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ============ botones ============ */
+.lv__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55em 1.25em;
+  border: 1px solid transparent; background: var(--lv-trazo); color: var(--lv-sobre-trazo);
+  font: 600 .95rem/1.1 var(--lv-txt); letter-spacing: .01em; cursor: pointer; border-radius: var(--radio-btn, 4px);
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+}
+.lv__btn:hover { transform: translateY(-1px); }
+.lv__btn:active { transform: translateY(0) scale(.98); }
+.lv__btn--suave { min-height: 40px; padding: .45em 1em; background: rgba(12, 13, 14, .64); color: #f6f2ea; border-color: rgba(255, 255, 255, .4); font-weight: 500; font-size: .85rem; }
+.lv__btn--suave:hover { background: rgba(12, 13, 14, .84); border-color: rgba(255, 255, 255, .75); }
+.lv :focus-visible { outline: 2px solid var(--lv-foco); outline-offset: 3px; }
+
+/* ============ el paseo: pista alta y escenario pegado ============ */
+.lv__pista { position: relative; height: var(--lv-pista); }
+.lv__escenario {
+  position: sticky; top: var(--lv-arriba); height: calc(100vh - var(--lv-arriba)); height: calc(100svh - var(--lv-arriba));
+  min-height: 420px; overflow: hidden; background: #101214; color: #f6f2ea; isolation: isolate;
+}
+.lv__escenario::before, .lv__escenario::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.lv__escenario::before { top: 0; height: 44%; background: linear-gradient(180deg, rgba(8, 9, 10, .66), rgba(8, 9, 10, .2) 55%, rgba(8, 9, 10, 0)); }
+.lv__escenario::after { bottom: 0; height: 36%; background: linear-gradient(0deg, rgba(8, 9, 10, .8), rgba(8, 9, 10, .3) 60%, rgba(8, 9, 10, 0)); }
+.lv__lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.lv__lienzo[hidden] { display: none; }
+
+/* mientras carga: las lajas que se apilan (el único adorno de la web) */
+.lv__espera {
+  position: absolute; inset: 0; z-index: 6; display: grid; align-content: center; justify-items: center; gap: 1.1rem; padding: 12vh 4vw;
+  background: var(--lv-fondo); transition: opacity .7s ease, visibility 0s linear .7s;
+}
+.lv__aviso { font-size: .95rem; color: #dcd7cf; min-height: 1.4em; }
+.lv__lajas { width: 64px; height: 68px; overflow: visible; }
+.lv__lajas path { fill: #5d636b; stroke: #2a2d31; stroke-width: .8; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; animation: lv-laja 2.6s cubic-bezier(.3, .7, .3, 1) infinite both; animation-delay: calc(var(--i) * .22s); }
+.lv__lajas path:nth-child(2) { fill: #6b6a66; }
+.lv__lajas path:nth-child(4) { fill: #7b6a55; }
+@keyframes lv-laja {
+  0% { transform: translateY(-26px) rotate(-3deg); visibility: hidden; }
+  8% { visibility: visible; }
+  22% { transform: translateY(1.5px) rotate(0deg); }
+  30%, 82% { transform: translateY(0); visibility: visible; }
+  100% { transform: translateY(0); visibility: hidden; }
+}
+.lv--listo .lv__espera { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* el marcador: lo andado en grande, y debajo el hito y el siguiente */
+.lv__hud { position: absolute; z-index: 4; left: clamp(16px, 3.4vw, 48px); top: clamp(18px, 5vh, 52px); max-width: min(34rem, 74%); text-shadow: 0 1px 14px rgba(0, 0, 0, .6); pointer-events: none; }
+.lv__andado { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .14em; font-family: var(--lv-cif); line-height: .86; }
+.lv__andado-n { font-size: clamp(3.2rem, 9vw, 7rem); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -.04em; }
+.lv__andado-u { font-size: clamp(1.1rem, 2.4vw, 1.8rem); font-weight: 500; color: #ece7de; }
+.lv__andado-de { flex-basis: 100%; margin-top: .55rem; font: 500 clamp(.78rem, 1.15vw, .92rem)/1.25 var(--lv-cif); letter-spacing: .08em; text-transform: uppercase; color: #e2dcd2; font-variant-numeric: tabular-nums; }
+.lv__hito { margin-top: .6rem; display: grid; gap: .2rem; }
+.lv__hito b { font: 500 clamp(1.35rem, 2.6vw, 2.1rem)/1.1 var(--lv-tit); letter-spacing: -.01em; }
+.lv__hito span { font-size: clamp(.85rem, 1.2vw, 1rem); line-height: 1.35; color: #efe9df; max-width: 44ch; }
+.lv__sig { margin-top: .5rem; font-size: .86rem; color: #e0d9cd; }
+.lv__sig::before { content: ''; display: inline-block; width: 1.4em; height: 1px; margin-right: .5em; vertical-align: middle; background: currentColor; }
+
+.lv__escenario > .lv__cielo { position: absolute; z-index: 4; right: clamp(16px, 3.4vw, 48px); top: clamp(18px, 5vh, 52px); max-width: 26ch; text-align: right; font-size: .82rem; line-height: 1.35; color: #f0eae0; text-shadow: 0 1px 10px rgba(0, 0, 0, .65); }
+.lv__botones { position: absolute; z-index: 5; right: clamp(16px, 3.4vw, 48px); bottom: 40px; display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.lv__creditos { position: absolute; z-index: 4; left: clamp(16px, 3.4vw, 48px); right: clamp(16px, 3.4vw, 48px); bottom: 10px; font-size: .7rem; line-height: 1.3; color: #d9d2c6; }
+.lv__fps { position: absolute; z-index: 7; left: 8px; top: 8px; padding: .3em .6em; background: rgba(0, 0, 0, .72); color: #9f9; font: 12px/1.3 ui-monospace, Consolas, monospace; border-radius: 4px; }
+
+/* el plano pequeño: la vuelta vista desde arriba, con el punto que avanza; cada hito, un botón */
+.lv__mini { position: absolute; z-index: 4; left: clamp(16px, 3.4vw, 48px); bottom: 34px; width: clamp(150px, 16vw, 210px); padding: 10px; border-radius: 6px; background: rgba(10, 11, 12, .58); border: 1px solid rgba(255, 255, 255, .16); }
+.lv__mini svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lv__mini-rio { fill: none; stroke: var(--lv-agua); stroke-width: 2; stroke-linecap: round; }
+.lv__mini-camino { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.lv__mini-hecho { fill: none; stroke: var(--lv-trazo); stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+.lv__mini-yo { fill: #fff; stroke: var(--lv-trazo); stroke-width: 3; }
+.lv__mini-hitos { position: absolute; inset: 10px; pointer-events: none; }
+.lv__mini-hitos li { position: absolute; width: 0; height: 0; }
+.lv__mini-hitos button { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; }
+.lv__mini-hitos button::before { content: ''; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #f6f2ea; box-shadow: 0 0 0 1.5px rgba(10, 11, 12, .8); transition: transform .2s ease; }
+.lv__mini-hitos .es-pasado button::before { background: var(--lv-trazo); }
+.lv__mini-hitos .es-actual button::before, .lv__mini-hitos button:hover::before, .lv__mini-hitos button:focus-visible::before { transform: scale(1.5); background: #fff; }
+.lv__mini-hitos .es-casa button::before { border-radius: 2px; transform: rotate(45deg); background: var(--lv-trazo); }
+.lv__mini-n { position: absolute; right: 8px; top: 6px; font: 600 .62rem/1 var(--lv-txt); letter-spacing: .1em; color: #d9d2c6; }
+
+/* rótulos sobre el relieve (se enseñan y se esconden con visibility, no con opacidad) */
+.lv__rotulos { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.lv__rotulo { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; }
+.lv__rotulo.es-visible { visibility: visible; }
+.lv__rotulo > span { position: absolute; left: 0; bottom: 20px; transform: translateX(-50%); display: grid; justify-items: center; gap: .12em; padding: .32em .7em .36em; border-radius: 4px; background: rgba(12, 13, 14, .8); color: #f8f4ec; white-space: nowrap; }
+.lv__rotulo > span::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 20px; background: rgba(255, 255, 255, .85); }
+.lv__rotulo b { font: 500 .92rem/1.1 var(--lv-tit); }
+.lv__rotulo small { font: 400 .7rem/1.1 var(--lv-txt); color: #e8e1d5; font-variant-numeric: tabular-nums; }
+.lv__rotulo--casa > span { background: var(--lv-trazo); color: var(--lv-sobre-trazo); }
+.lv__rotulo--casa small { color: #2c2622; }
+.lv__rotulo--casa b { font-size: 1.05rem; font-weight: 600; }
+.lv__rotulo--iglesia b, .lv__rotulo--molino b { font-size: 1rem; }
+.lv__rotulo--pueblo > span { background: none; padding: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .6); }
+.lv__rotulo--pueblo > span::after { height: 14px; background: rgba(255, 255, 255, .7); }
+.lv__rotulo--pueblo b { font: 600 .8rem/1.1 var(--lv-txt); letter-spacing: .12em; text-transform: uppercase; }
+.lv__rotulo--cumbre > span { bottom: 8px; background: none; padding: 0; gap: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .6); }
+.lv__rotulo--cumbre > span::after { top: auto; bottom: -9px; width: 0; height: 0; margin-left: -5px; background: none; border: 5px solid transparent; border-top: 7px solid rgba(255, 255, 255, .92); border-bottom: 0; }
+.lv__rotulo--cumbre b { font: 500 .84rem/1.1 var(--lv-txt); }
+.lv__rotulo--cumbre small { color: #efe9df; }
+.lv__rotulo--rio > span, .lv__rotulo--arroyo > span { background: rgba(16, 36, 42, .84); }
+.lv__rotulo--rio b, .lv__rotulo--arroyo b { font-style: italic; }
+.lv__rotulo--rio > span::after, .lv__rotulo--arroyo > span::after { background: #a9cbd2; }
+
+/* ============ plan B: la vuelta sobre la ortofoto ============ */
+.lv__planob, .lv .lv__fuente { width: 100%; max-width: var(--ancho, calc(var(--env, 1240px) + 2 * var(--lado, 40px))); margin-inline: auto; padding-inline: var(--gutter, var(--lado, clamp(16px, 3.2vw, 40px))); }
+.lv { padding-bottom: clamp(2rem, 5vw, 4rem); }
+.lv__planob { display: grid; gap: clamp(1.4rem, 3vw, 2.4rem); margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.lv__cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem clamp(1rem, 3vw, 2.5rem); }
+.lv__cifras p { display: grid; gap: .3rem; align-content: start; padding-top: .8rem; border-top: 1px solid var(--lv-linea); }
+.lv__cifras b { font: 600 clamp(1.9rem, 4.4vw, 3.2rem)/1 var(--lv-cif); letter-spacing: -.03em; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.lv__cifras b small { font-size: .55em; font-weight: 500; letter-spacing: 0; color: var(--lv-suave); }
+.lv__cifras span { font-size: .9rem; line-height: 1.3; color: var(--lv-suave); }
+.lv__mapa-y-lista { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: clamp(1.4rem, 3.5vw, 3rem); align-items: start; }
+.lv__plano { display: grid; gap: .6rem; }
+.lv__plano-marco { position: relative; border-radius: 4px; overflow: hidden; background: #2b3136; }
+.lv__plano-img { display: block; width: 100%; height: auto; }
+.lv__plano-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lv__p-rio { fill: none; stroke: var(--lv-agua); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.lv__p-arroyo { fill: none; stroke: var(--lv-agua); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.lv__p-camino-fondo { fill: none; stroke: rgba(12, 13, 14, .72); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+.lv__p-camino { fill: none; stroke: #f4ede0; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 12; }
+.lv__p-hecho { fill: none; stroke: var(--lv-trazo); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.lv__p-hito circle, .lv__p-hito rect { fill: #14171a; stroke: #f4ede0; stroke-width: 2.6; }
+.lv__p-hito text { fill: #f8f4ec; font: 700 15px var(--lv-cif); text-anchor: middle; }
+.lv__p-hito.es-casa rect { fill: var(--lv-trazo); stroke: #14171a; }
+.lv__p-hito.es-casa text { fill: var(--lv-sobre-trazo); font-size: 17px; }
+.lv__p-hito.es-actual circle { stroke: var(--lv-trazo); stroke-width: 4; }
+.lv__p-yo { fill: #fff; stroke: var(--lv-trazo); stroke-width: 5; }
+.lv__p-norte path { fill: #f4ede0; stroke: #14171a; stroke-width: 1.5; }
+.lv__p-norte text { fill: #f4ede0; font: 700 14px var(--lv-txt); text-anchor: middle; paint-order: stroke; stroke: #14171a; stroke-width: 3px; }
+.lv__p-escala path { stroke: #f4ede0; stroke-width: 3; }
+.lv__p-escala text { fill: #f4ede0; font: 600 13px var(--lv-cif); paint-order: stroke; stroke: #14171a; stroke-width: 3px; }
+.lv__plano figcaption { font-size: .82rem; line-height: 1.45; color: var(--lv-suave); max-width: 70ch; }
+
+.lv__lado { display: grid; gap: 1.4rem; }
+.lv__recorre { display: grid; gap: .6rem; }
+.lv__regla { display: grid; gap: .5rem; }
+.lv__regla-tit { font: 500 .78rem/1 var(--lv-txt); letter-spacing: .16em; text-transform: uppercase; color: var(--lv-suave); }
+.lv__regla input { width: 100%; height: 44px; margin: 0; accent-color: var(--lv-trazo); cursor: pointer; }
+.lv__lectura { font: 500 clamp(1rem, 1.7vw, 1.2rem)/1.35 var(--lv-tit); min-height: 2.7em; font-variant-numeric: tabular-nums; }
+.lv__perfil svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lv__perfil-area { fill: var(--lv-trazo); fill-opacity: .18; }
+.lv__perfil-linea { fill: none; stroke: var(--lv-trazo); stroke-width: 2.2; stroke-linejoin: round; }
+.lv__perfil-t { fill: var(--lv-suave); font: 500 11px var(--lv-cif); }
+.lv__perfil-cur { stroke: var(--lv-texto); stroke-width: 1.4; stroke-dasharray: 3 3; }
+
+.lv__lista li { border-top: 1px solid var(--lv-linea); }
+.lv__lista button { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; align-items: baseline; gap: .1rem .7rem; width: 100%; min-height: 44px; padding: .55rem .2rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lv__lista-n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: 1.5px solid var(--lv-suave); font: 700 .78rem/1 var(--lv-cif); color: var(--lv-texto); }
+.lv__lista .es-casa .lv__lista-n { border-radius: 3px; background: var(--lv-trazo); border-color: var(--lv-trazo); color: var(--lv-sobre-trazo); }
+.lv__lista button:hover b { color: var(--lv-trazo-texto); }
+.lv__lista-m { font: 400 .82rem var(--lv-cif); font-variant-numeric: tabular-nums; color: var(--lv-suave); white-space: nowrap; }
+.lv__lista b { font: 500 1rem/1.25 var(--lv-txt); transition: color .18s ease; }
+.lv__lista small { grid-column: 2 / -1; font-size: .8rem; line-height: 1.35; color: var(--lv-suave); }
+.lv__lista .es-actual { border-top-color: var(--lv-trazo); }
+.lv__lista .es-actual .lv__lista-n { border-color: var(--lv-trazo); }
+.lv__planob > .lv__cielo { font-size: .92rem; line-height: 1.5; color: var(--lv-suave); max-width: 70ch; }
+.lv__acciones:empty, .lv__acciones:has(> [hidden]:only-child) { display: none; }
+.lv .lv__fuente { margin-top: clamp(1.2rem, 3vw, 2rem); font-size: .76rem; line-height: 1.5; color: var(--lv-suave); }
+
+/* ============ estrecho ============ */
+@media (max-width: 980px) {
+  .lv__mapa-y-lista { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .lv { --lv-pista: 560vh; }
+  .lv__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv__cifras b { white-space: normal; }
+  .lv__escenario > .lv__cielo { top: auto; bottom: 30px; left: auto; right: 16px; max-width: 46%; font-size: .72rem; }
+  .lv__botones { bottom: auto; top: 16px; right: 16px; left: auto; flex-direction: column; align-items: flex-end; }
+  .lv__btn--suave { min-height: 36px; font-size: .78rem; padding: .4em .8em; }
+  .lv__hud { max-width: 62%; top: 16px; }
+  .lv__hito span, .lv__sig { display: none; }
+  .lv__mini { width: 128px; left: 16px; bottom: 30px; padding: 6px; }
+  .lv__mini-hitos { inset: 6px; }
+  .lv__creditos { font-size: .6rem; bottom: 6px; }
+  .lv__rotulo b { font-size: .8rem; }
+  .lv__p-hito text { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv *, .lv *::before, .lv *::after { transition: none !important; }
+  .lv__lajas path { animation: none; visibility: visible; }
+}

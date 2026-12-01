@@ -1,0 +1,9 @@
+{
+  "provisional": true,
+  "nota": "PROVISIONAL de la Web mientras Lugar 3D no entrega data/lugar-casa.json: las coordenadas que da su web (página Ubicación), SIN comprobar contra el Catastro ni la foto aérea. No usar para nada definitivo.",
+  "lat": 43.068502,
+  "lon": -6.546838,
+  "cota": null,
+  "fuente": "Su web (apartamentossierra.com/ubicacion): 43.068502, -6.546838; sin comprobar",
+  "catastro": null
+}

@@ -1,0 +1,136 @@
+/* Apartamentos Sierra · «Laja a laja» · base: variables, letras, botones, foco y utilidades.
+   VARIABLES COMUNES del contrato con Lugar 3D (las define la Web; Lugar solo las LEE): --fondo, --superficie, --texto,
+   --texto-suave, --marca, --acento, --linea, --letra-titular, --letra-texto, --letra-cifras (y --acento-texto, --foco,
+   --gutter, --ancho, --cabecera). Dentro de #lugar, que es OSCURA, se redefinen para fondo oscuro.
+   Un solo tema, claro: la cal fría de una pared encalada (algo verdosa, no crema), la pizarra de la casa como segunda
+   voz y el granate tostado de su web (#6D2A13) como marca. Contraste: node scripts/paleta.mjs (WCAG 2 y APCA).
+   Ningún texto se apaga con opacidad: se apaga con color. */
+:root {
+  --marca: #6D2A13;            /* el granate tostado de su web (54 usos en su CSS) */
+  --acento: #6D2A13;           /* botón principal: el granate tal cual (WCAG 11,6 con texto claro) */
+  --acento-fuerte: #4F1D0B;    /* botón al pasar */
+  --sobre-acento: #FAF7F4;
+  --acento-texto: #6D2A13;     /* el granate como texto y enlaces sobre los fondos claros (≥ 9:1) */
+  --foco: #6D2A13;
+  --fondo: #EDEFEB;            /* la cal: blanco roto frío, con un punto del verde del prado */
+  --fondo-2: #E2E6E0;          /* tramo alterno */
+  --superficie: #F7F8F5;       /* cajas */
+  --texto: #161B1E;            /* pizarra casi negra */
+  --texto-suave: #4A5257;
+  --linea: #C8CEC9;
+  --linea-fuerte: #79817C;
+  /* la pizarra de la casa, medida con PIL en sus fachadas (scripts/lajas.py --medir) */
+  --pizarra: #6D6A65;
+  --pizarra-azulada: #5B646A;
+  --pizarra-oscura: #3B3937;
+  --oxido: #7E6242;
+  --nucleo: #242322;           /* la hondura oscura entre lajas */
+  --prado: #4D6A3A;            /* el verde de su prado, solo de acento (los días libres del calendario) */
+
+  --letra-titular: "Anybody", "Anybody reserva", "Arial Black", system-ui, sans-serif;
+  --letra-texto: "Onest", "Onest reserva", system-ui, sans-serif;
+  --letra-cifras: "Onest", "Onest reserva", system-ui, sans-serif;
+
+  --gutter: clamp(16px, 3.4vw, 48px);
+  --ancho: 1320px;
+  --cabecera: 68px;
+  --radio: 2px;                /* UNA sola escala: botones, cajas y campos con el canto apenas roto de la piedra; fotos a 0 */
+  --suave: cubic-bezier(.22, 1, .36, 1);
+  --seccion: clamp(4.5rem, 10vw, 8.5rem);
+}
+@media (max-width: 699px) { :root { --cabecera: 60px; } }
+
+/* #lugar es OSCURA siempre: la pizarra de noche. Lugar 3D lee estas. */
+#lugar {
+  --fondo: #171A1C;
+  --fondo-2: #1E2225;
+  --superficie: #252A2D;
+  --texto: #ECEEEA;
+  --texto-suave: #B3B9B5;
+  --linea: #394043;
+  --linea-fuerte: #5E6669;
+  --acento: #E3A68D;           /* en lo oscuro, el granate aclarado (mismo matiz) con texto de pizarra */
+  --sobre-acento: #1B2023;
+  --acento-texto: #E3A68D;
+  --marca: #6D2A13;
+  --foco: #E3A68D;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: calc(var(--cabecera) + 12px); }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--letra-texto); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, svg, picture, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--acento-texto); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; }
+small { font-size: .86em; }
+[hidden] { display: none !important; }
+::selection { background: var(--marca); color: var(--sobre-acento); }
+
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.saltar { position: fixed; left: 12px; top: -80px; z-index: 200; padding: .7rem 1.1rem; background: var(--texto); color: var(--fondo); border-radius: var(--radio); }
+.saltar:focus { top: 12px; }
+.sprite { position: absolute; }
+.ico { flex: none; fill: currentColor; }
+.cifra { font-family: var(--letra-cifras); font-variant-numeric: tabular-nums lining-nums; }
+.gorda { font-family: var(--letra-titular); font-weight: 800; font-stretch: 112%; font-variant-numeric: lining-nums; letter-spacing: -.01em; line-height: .92; }
+.hueco-txt { font-style: normal; color: var(--acento-texto); font-weight: 600; }
+
+.env { width: 100%; max-width: var(--ancho); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* titulares: Anybody (la misma letra que da forma al muro), ancha y de peso alto, sin gritar */
+.sec-tit { font-family: var(--letra-titular); font-weight: 760; font-stretch: 108%; font-size: clamp(2.2rem, 4.8vw, 4.1rem); line-height: 1.02; letter-spacing: -.012em; text-wrap: balance; max-width: 19ch; }
+.sec-sub { margin-top: 1.1rem; max-width: 58ch; font-size: clamp(1.06rem, 1.25vw, 1.16rem); color: var(--texto-suave); text-wrap: pretty; }
+.sub-tit { font-family: var(--letra-titular); font-weight: 720; font-stretch: 105%; font-size: clamp(1.45rem, 2.2vw, 1.85rem); line-height: 1.1; letter-spacing: -.005em; }
+.fino { margin-top: 1.4rem; max-width: 78ch; font-size: .9rem; color: var(--texto-suave); }
+
+/* la hilada corta: el separador de sección (el único adorno, la laja) */
+.hilada { width: 96px; height: auto; margin-bottom: 1.4rem; }
+html.densidad-sobria .hilada { display: none; }
+
+/* botones: el mismo canto en todos (2 px) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: .72rem 1.35rem; border: 1.5px solid transparent; border-radius: var(--radio); font-family: var(--letra-texto); font-weight: 600; font-size: 1rem; line-height: 1.1; text-decoration: none; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .16s var(--suave); }
+.btn:active { transform: translateY(1px) scale(.985); }
+.btn--marca { background: var(--acento); color: var(--sobre-acento); }
+.btn--linea { border-color: var(--linea-fuerte); color: var(--texto); background: transparent; }
+.btn--grande { min-height: 56px; padding-inline: 1.7rem; font-size: 1.06rem; }
+.btn--peq { min-height: 40px; padding: .45rem .85rem; font-size: .92rem; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--marca:hover { background: var(--acento-fuerte); }
+  .btn--linea:hover { border-color: var(--texto); }
+}
+
+/* tablas */
+.tabla-caja { overflow-x: auto; }
+.tabla th, .tabla td { padding: .7rem .9rem .7rem 0; text-align: left; vertical-align: top; }
+.tabla thead th { font-size: .82rem; font-weight: 600; color: var(--texto-suave); border-bottom: 1px solid var(--linea-fuerte); }
+.tabla tbody tr + tr { border-top: 1px solid var(--linea); }
+.tabla th[scope="row"] { font-weight: 600; }
+.tabla th small { display: block; font-weight: 400; color: var(--texto-suave); }
+
+/* el foco del teclado. Sin JS: contorno en el granate. Con JS (html.foco-propio): el contorno de una LAJA, con las
+   esquinas desconchadas, dibujado por main.js alrededor de lo enfocado. */
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; border-radius: var(--radio); }
+html.foco-propio :focus-visible { outline-color: transparent; }
+.foco-laja { position: absolute; left: 0; top: 0; z-index: 120; pointer-events: none; overflow: visible; color: var(--foco); opacity: 0; }
+.foco-laja.es-fijo { position: fixed; }
+.foco-laja.es-visible { opacity: 1; }
+.foco-laja__borde { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; }
+
+/* el cargador (para el 3D de Lugar): tres lajas que se apilan, de abajo arriba, como un cantero. Se copia tal cual:
+   construir.mjs lo deja en la página como <!--cargador--> si se pide. */
+.lajas-cargador { width: 46px; height: 40px; color: var(--pizarra); fill: currentColor; overflow: visible; }
+.lajas-cargador path { animation: laja-apila 1.8s var(--suave) infinite both; }
+.lajas-cargador__l1 { animation-delay: 0s !important; }
+.lajas-cargador__l2 { animation-delay: .22s !important; }
+.lajas-cargador__l3 { animation-delay: .44s !important; }
+@keyframes laja-apila { 0% { transform: translateY(-14px); opacity: 0; } 22%, 78% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .lajas-cargador path { animation: none; opacity: 1; }
+}

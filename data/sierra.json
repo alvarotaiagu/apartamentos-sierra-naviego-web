@@ -1,0 +1,44 @@
+{
+  "nota": "Datos del negocio, de ref/DATOS-SIERRA.md (recogidos el 2026-12-01 de su web). Lo que no está aquí no se sabe: PENDIENTES.md.",
+  "nombre": "Apartamentos Sierra",
+  "lema": "Una casa de cuento, en el manto verde de Palacio de Naviego",
+  "lugar": { "calle": "Palacio de Naviego, 10", "cp": "33818", "municipio": "Cangas del Narcea", "provincia": "Asturias", "pueblo": "Palacio de Naviego" },
+  "contacto": {
+    "telefono": { "texto": "671 80 82 60", "tel": "+34671808260" },
+    "whatsapp": "34671808260",
+    "correo": "info@apartamentossierra.com",
+    "web": "https://apartamentossierra.com/"
+  },
+  "titular": { "nombre": "Ángela Sierra Amago", "nif": "09408593Y", "fuente": "su aviso legal, actualizado el 07/06/2021", "porConfirmar": true },
+  "registro": null,
+  "restaurante": { "nombre": "Restaurante Casa del Río", "donde": "Cangas del Narcea", "web": "https://restaurantecasadelrio.es/", "relacionPorConfirmar": true },
+  "apartamentos": [
+    { "id": "era", "nombre": "La Era", "origen": "La era donde se majaba el trigo.", "m2": 45, "plazas": 2, "plazasTexto": "2", "porConfirmar": false,
+      "tipo": "Estudio abuhardillado", "cama": "1 cama de 180 cm", "camaCifra": "180", "camaUnidad": "cm, una cama", "bano": "Bañera de patas", "banoCifra": "patas",
+      "rasgo": "Techo abuhardillado con dos velux: se ve el cielo desde la cama. La piedra de las paredes y las vigas de castaño son las de la casa.",
+      "url": "https://apartamentossierra.com/apartamentos/la-era/" },
+    { "id": "parreiro", "nombre": "El Parreiro", "origen": "Parreiro es pajar en asturiano: allí se guardaba la hierba para el invierno.", "m2": 45, "plazas": 2, "plazasTexto": "2", "porConfirmar": false,
+      "tipo": "Estudio", "cama": "1 cama de 135 cm", "camaCifra": "135", "camaUnidad": "cm, una cama", "bano": "Ducha", "banoCifra": "ducha",
+      "rasgo": "Vigas de castaño originales. Fuera viven tres avellanos que dan sombra al jardín común.",
+      "url": "https://apartamentossierra.com/apartamentos/el-parreiro/" },
+    { "id": "pradin", "nombre": "El Pradín", "origen": "Se llama como la finca de al lado, la que se ve desde la ventana.", "m2": 70, "plazas": 3, "plazasTexto": "hasta 3", "porConfirmar": true,
+      "tipo": "Apartamento con habitación aparte", "cama": "2 camas de 90 cm (se pueden unir) y sofá cama de 135 cm", "camaCifra": "2 × 90", "camaUnidad": "cm, se pueden unir; y sofá cama", "bano": "Con bañera, dentro de la habitación", "banoCifra": "bañera",
+      "rasgo": "Habitación independiente y vistas al prado, a los castaños y al valle de Naviego. Al lado, una zona de frutales.",
+      "url": "https://apartamentossierra.com/apartamentos/el-pradin/" }
+  ],
+  "comun": ["Cocina completa: microondas, nevera, congelador, vajilla, cubertería y utensilios", "Ropero", "Televisión", "Toallas, secador y productos de aseo", "Calefacción central", "Wifi"],
+  "casa": ["Jardín común", "Zona infantil", "Aparcamiento", "Lavadora común", "Panera propia"],
+  "opiniones": [
+    { "cita": "Quisiera morirme despacio, para volver muchos años a PALACIO.", "firma": "Pili y Sebas", "de": null },
+    { "cita": "Las personas no solo son de dónde nacen, sino también, y sobre todo, de dónde se sienten como en casa.", "firma": "Gema y Manu", "de": "Tarifa" },
+    { "cita": "Sus orquídeas frescas con el rocío de cada mañana, sus gatos zalameros buscando tu regazo, una bicicleta amarilla, un manzano repleto de baladas...", "firma": "Enrique y Amparo", "de": "Ciudad" },
+    { "cita": "Ha sido la 3ª vez y no será la última. ¡Volveremos pronto!", "firma": "Juan, Ana, Carmen y Laura", "de": null },
+    { "cita": "Gracias por tu atención, por endulzarnos las mañanas…", "firma": "Julio y Begoña", "de": "Badajoz" }
+  ],
+  "simulador": {
+    "nota": "SUPUESTOS DE LA DEMOSTRACIÓN: no constan precios, estancia mínima ni temporadas. Todo marcado «de ejemplo» en la página y en PENDIENTES.md.",
+    "precios": { "era": 75, "parreiro": 70, "pradin": 90 },
+    "verano": { "meses": [7, 8], "suplemento": 10 },
+    "minimoNoches": 2
+  }
+}

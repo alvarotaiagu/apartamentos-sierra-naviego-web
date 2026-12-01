@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Propuesta de web para Apartamentos Sierra (Palacio de Naviego, Cangas del Narcea). No encargada: en local, sin
+     publicar. Se edita index.src.html y partes/; index.html lo genera construir.mjs. -->
+<title>Apartamentos Sierra · Apartamentos rurales en Palacio de Naviego, Cangas del Narcea (Asturias)</title>
+<meta name="description" content="Tres apartamentos rurales en una casa de piedra de pizarra de más de 250 años, con panera propia, en Palacio de Naviego (Cangas del Narcea, Asturias).">
+<meta property="og:title" content="Apartamentos Sierra · Palacio de Naviego">
+<meta property="og:description" content="Una casa de cuento, en el manto verde de Palacio de Naviego: La Era, El Parreiro y El Pradín.">
+<!--parte:partes/cabeza.html-->
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<!--parte:partes/iconos.html-->
+<!--simbolos-->
+<!--parte:partes/cabecera.html-->
+
+<main id="contenido">
+
+  <!-- 1. PORTADA «Laja a laja»: SIERRA hecho de lajas de pizarra (scripts/lajas.py) con física de verdad (js/muro.js).
+       Lo de dentro de data-modulo="muro" es el RESPALDO: el muro ya asentado en imagen (el h1 y el LCP) y el texto. -->
+  <section class="portada" id="portada" aria-labelledby="t-portada">
+    <div class="portada__fija" data-modulo="muro">
+      <div class="portada__escena">
+        <p class="portada__sobre">Apartamentos rurales · Palacio de Naviego</p>
+        <!--muro-->
+        <div class="portada__suelo" aria-hidden="true"></div>
+        <div class="portada__pie">
+          <p class="portada__lema">Una casa de cuento, en el manto verde de Palacio de Naviego.</p>
+          <p class="portada__acc">
+            <a class="btn btn--marca btn--grande" href="#reservar">Ver fechas</a>
+            <a class="btn btn--linea btn--grande" href="#apartamentos">Los tres apartamentos</a>
+          </p>
+        </div>
+        <div class="portada__mandos" role="group" aria-label="El muro de lajas" hidden>
+          <button class="muro-boton" type="button" data-muro="empujar">Empujar el muro</button>
+          <button class="muro-boton" type="button" data-muro="recolocar">Recolocar</button>
+        </div>
+      </div>
+      <p class="portada__casa" aria-hidden="true">La casa de noche, con el jardín delante.</p>
+    </div>
+  </section>
+
+  <!-- 2. LA CASA (en «Cantería» con movimiento, la foto de noche ya la deja ver el muro al caer) -->
+  <section class="casa" id="casa" aria-labelledby="t-casa">
+<!--casa-->
+  </section>
+
+  <!-- 3. LOS TRES APARTAMENTOS: una ficha distinta para cada uno, su galería y lo común una sola vez -->
+  <section class="aptos" id="apartamentos" aria-labelledby="t-aptos">
+<!--apartamentos-->
+  </section>
+
+  <!-- 4. LA VUELTA POR VILLAJUR: el 3D (módulo del agente Lugar 3D; aquí solo el hueco y su respaldo). Sección OSCURA. -->
+  <section class="lugar" id="lugar" aria-labelledby="t-lugar">
+<!--lugar-cab-->
+    <div data-modulo="lugar">
+<!--lugar-respaldo-->
+    </div>
+  </section>
+
+  <!-- 5. ALREDEDOR: una hilada de lajas, cada una un sitio y su largo los minutos (OSRM desde la casa) -->
+  <section class="alrededor" id="alrededor" aria-labelledby="t-alrededor">
+<!--alrededor-->
+  </section>
+
+  <!-- 6. LO QUE DICEN: citas literales de su web -->
+  <section class="opiniones" id="opiniones" aria-labelledby="t-opiniones">
+<!--opiniones-->
+  </section>
+
+  <!-- 7. VER FECHAS: simulador marcado y su motor real -->
+  <section class="reservar" id="reservar" aria-labelledby="t-reservar">
+<!--reserva-->
+  </section>
+
+  <!-- 8. CÓMO LLEGAR Y CONTACTO -->
+  <section class="contacto" id="contacto" aria-labelledby="t-contacto">
+<!--contacto-->
+  </section>
+
+</main>
+
+<!--parte:partes/pie.html-->
+
+<!--datos-->
+<!-- el cargador de lajas para el 3D (Lugar lo clona: document.getElementById('lajas-cargador').content.cloneNode(true)) -->
+<template id="lajas-cargador"><!--cargador--></template>
+<script src="js/ahora.js" defer></script>
+<script src="js/muro.js" defer></script>
+<script src="js/alrededor.js" defer></script>
+<script src="js/reserva.js" defer></script>
+<script src="js/lugar.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

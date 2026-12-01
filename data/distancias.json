@@ -1,0 +1,254 @@
+{
+ "fuente": "OSRM: router.project-osrm.org (coche); datos de © colaboradores de OpenStreetMap, ODbL",
+ "fecha": "2026-12-01",
+ "nota": "Tiempos de OSRM con velocidades teóricas, sin tráfico ni paradas: orientativos.",
+ "casa": {
+  "lat": 43.068783,
+  "lon": -6.547027,
+  "fuente": "data/lugar-casa.json (Lugar 3D, Catastro Q20401000PH97B)",
+  "provisional": false
+ },
+ "orden": [
+  "magdalena",
+  "cangas",
+  "corias",
+  "parque",
+  "muniellos",
+  "leitariegos",
+  "degana",
+  "villablino",
+  "oviedo",
+  "aeropuerto"
+ ],
+ "sitios": {
+  "magdalena": {
+   "nombre": "Ermita de la Magdalena",
+   "tipo": "En Trasmonte de Arriba, en monte abierto",
+   "grupo": "cerca",
+   "osm": "node/13421427367",
+   "osm_nombre": "Capilla de la Magdalena",
+   "lat": 43.04944,
+   "lon": -6.55461,
+   "recta_km": 2.24,
+   "km": 10.09,
+   "minutos": 35,
+   "carreteras": []
+  },
+  "cangas": {
+   "nombre": "Cangas del Narcea",
+   "tipo": "La villa: tiendas, médico, gasolinera",
+   "grupo": "concejo",
+   "osm": "node/1996612913",
+   "osm_nombre": "Cangas del Narcea",
+   "lat": 43.17744,
+   "lon": -6.54998,
+   "recta_km": 12.08,
+   "km": 14.71,
+   "minutos": 18,
+   "carreteras": [
+    "AS-213"
+   ]
+  },
+  "corias": {
+   "nombre": "Monasterio de Corias",
+   "tipo": "Monasterio de San Juan Bautista, hoy Parador",
+   "grupo": "concejo",
+   "osm": "node/2682093491",
+   "osm_nombre": "Monasterio de Courias",
+   "lat": 43.19466,
+   "lon": -6.54352,
+   "recta_km": 14,
+   "km": 17.04,
+   "minutos": 20,
+   "carreteras": [
+    "AS-213",
+    "AS-15"
+   ]
+  },
+  "parque": {
+   "nombre": "Parque Natural de las Fuentes del Narcea",
+   "tipo": "La Casa del Parque, en Corias",
+   "grupo": "concejo",
+   "osm": "way/445590859",
+   "osm_nombre": "Casa del Parque Natural de las Fuentes del Narcea, Degaña e Ibias",
+   "lat": 43.19569,
+   "lon": -6.5429,
+   "recta_km": 14.12,
+   "km": 17.13,
+   "minutos": 20,
+   "carreteras": [
+    "AS-213",
+    "AS-15"
+   ]
+  },
+  "muniellos": {
+   "nombre": "Reserva de Muniellos",
+   "tipo": "Centro de recepción, en Tablizas: la entrada",
+   "grupo": "concejo",
+   "osm": "way/412929021",
+   "osm_nombre": "Centro recepción de Muniellos",
+   "lat": 43.03563,
+   "lon": -6.68168,
+   "recta_km": 11.55,
+   "km": 38.81,
+   "minutos": 47,
+   "carreteras": [
+    "AS-213",
+    "AS-15",
+    "AS-348"
+   ]
+  },
+  "leitariegos": {
+   "nombre": "Puerto de Leitariegos",
+   "tipo": "El puerto y su estación de esquí",
+   "grupo": "puerto",
+   "osm": "node/705312051",
+   "osm_nombre": "Puerto de Leitariegos",
+   "lat": 42.99897,
+   "lon": -6.41854,
+   "recta_km": 13.01,
+   "km": 20.53,
+   "minutos": 24,
+   "carreteras": [
+    "AS-213"
+   ]
+  },
+  "degana": {
+   "nombre": "Degaña",
+   "tipo": "Pueblo, cabeza del concejo vecino",
+   "grupo": "puerto",
+   "osm": "node/945416619",
+   "osm_nombre": "Degaña",
+   "lat": 42.94065,
+   "lon": -6.57125,
+   "recta_km": 14.38,
+   "km": 50.31,
+   "minutos": 52,
+   "carreteras": [
+    "AS-213",
+    "AS-15"
+   ]
+  },
+  "villablino": {
+   "nombre": "Villablino",
+   "tipo": "Villa de Laciana, ya en León",
+   "grupo": "puerto",
+   "osm": "node/255433504",
+   "osm_nombre": "Villablino",
+   "lat": 42.93887,
+   "lon": -6.31834,
+   "recta_km": 23.55,
+   "km": 35.96,
+   "minutos": 43,
+   "carreteras": [
+    "AS-213",
+    "LE-497",
+    "CL-626"
+   ]
+  },
+  "oviedo": {
+   "nombre": "Oviedo",
+   "tipo": "Ciudad",
+   "grupo": "lejos",
+   "osm": "node/493395619",
+   "osm_nombre": "Oviedo",
+   "lat": 43.36186,
+   "lon": -5.84836,
+   "recta_km": 65.33,
+   "km": 104.95,
+   "minutos": 97,
+   "carreteras": [
+    "AS-213",
+    "AS-15",
+    "AS-215",
+    "AS-216",
+    "N-634",
+    "A-63",
+    "N-630"
+   ]
+  },
+  "aeropuerto": {
+   "nombre": "Aeropuerto de Asturias",
+   "tipo": "Aeropuerto",
+   "grupo": "lejos",
+   "osm": "way/35951935",
+   "osm_nombre": "Aeropuerto de Asturias",
+   "lat": 43.5616,
+   "lon": -6.03307,
+   "recta_km": 68.79,
+   "km": 97.44,
+   "minutos": 96,
+   "carreteras": [
+    "AS-213",
+    "AS-15",
+    "AS-215",
+    "AS-216",
+    "N-634",
+    "AS-16",
+    "A-8",
+    "AI-82"
+   ]
+  }
+ },
+ "llegar": {
+  "oviedo": {
+   "nombre": "Oviedo",
+   "tipo": "Ciudad",
+   "grupo": "lejos",
+   "osm": "node/493395619",
+   "osm_nombre": "Oviedo",
+   "lat": 43.36186,
+   "lon": -5.84836,
+   "recta_km": 65.33,
+   "km": 104.95,
+   "minutos": 97,
+   "carreteras": [
+    "AS-213",
+    "AS-15",
+    "AS-215",
+    "AS-216",
+    "N-634",
+    "A-63",
+    "N-630"
+   ]
+  },
+  "leon": {
+   "nombre": "León",
+   "tipo": "Ciudad",
+   "grupo": "llegar",
+   "osm": "node/31432063",
+   "osm_nombre": "León",
+   "lat": 42.599,
+   "lon": -5.56824,
+   "recta_km": 95.39,
+   "km": 139.73,
+   "minutos": 133,
+   "carreteras": [
+    "AS-213",
+    "LE-497",
+    "CL-626",
+    "AP-66",
+    "N-120"
+   ]
+  },
+  "fonsagrada": {
+   "nombre": "A Fonsagrada",
+   "tipo": "Villa de Lugo, camino de Galicia",
+   "grupo": "llegar",
+   "osm": "node/828410655",
+   "osm_nombre": "A Fonsagrada",
+   "lat": 43.12483,
+   "lon": -7.06766,
+   "recta_km": 42.73,
+   "km": 105.67,
+   "minutos": 103,
+   "carreteras": [
+    "AS-213",
+    "AS-15",
+    "AS-14",
+    "AS-12",
+    "LU-701"
+   ]
+  }
+ }
+}

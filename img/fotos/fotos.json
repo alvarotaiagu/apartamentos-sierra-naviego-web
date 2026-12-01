@@ -1,0 +1,323 @@
+[
+ {
+  "nombre": "noche",
+  "ancho": 1200,
+  "alto": 552,
+  "anchos": [
+   640,
+   960,
+   1200
+  ],
+  "apartamento": null,
+  "fuente": "966416_625169030881210_1009555922_o-e1615478374211.jpg",
+  "interior": false,
+  "nitidez": 0.82
+ },
+ {
+  "nombre": "puerta",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "fuente": "entorno-sierra.jpg",
+  "interior": false,
+  "nitidez": 1.04
+ },
+ {
+  "nombre": "panera",
+  "ancho": 800,
+  "alto": 500,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "fuente": "Panera-de-Casa-Sierra.jpg",
+  "interior": false,
+  "nitidez": 0.71
+ },
+ {
+  "nombre": "jardin",
+  "ancho": 567,
+  "alto": 361,
+  "anchos": [
+   567
+  ],
+  "apartamento": null,
+  "fuente": "at-sierra-exteriores-10.jpg",
+  "interior": false,
+  "nitidez": 0.81
+ },
+ {
+  "nombre": "esquina",
+  "ancho": 567,
+  "alto": 378,
+  "anchos": [
+   567
+  ],
+  "apartamento": null,
+  "fuente": "home-3.jpg",
+  "interior": false,
+  "nitidez": 0.84
+ },
+ {
+  "nombre": "prado",
+  "ancho": 567,
+  "alto": 378,
+  "anchos": [
+   567
+  ],
+  "apartamento": null,
+  "fuente": "home-sillas.jpg",
+  "interior": false,
+  "nitidez": 0.88
+ },
+ {
+  "nombre": "senal",
+  "ancho": 800,
+  "alto": 600,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "fuente": "señal-de-apartamentos-sierra-palacio-de-naviego.jpg",
+  "interior": false,
+  "nitidez": 0.58
+ },
+ {
+  "nombre": "era-cama",
+  "ancho": 800,
+  "alto": 500,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "fuente": "La-Era-principal.png",
+  "interior": true,
+  "nitidez": 0.86
+ },
+ {
+  "nombre": "era-velux",
+  "ancho": 533,
+  "alto": 800,
+  "anchos": [
+   400,
+   533
+  ],
+  "apartamento": "era",
+  "fuente": "apartamento-sierra-la-era.jpg",
+  "interior": true,
+  "nitidez": 0.95
+ },
+ {
+  "nombre": "era-banera",
+  "ancho": 425,
+  "alto": 567,
+  "anchos": [
+   425
+  ],
+  "apartamento": "era",
+  "fuente": "bañera.jpg",
+  "interior": true,
+  "nitidez": 0.8
+ },
+ {
+  "nombre": "era-cocina",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "fuente": "la-era-apartamentos-sierra.jpg",
+  "interior": true,
+  "nitidez": 0.99
+ },
+ {
+  "nombre": "era-estudio",
+  "ancho": 800,
+  "alto": 508,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "fuente": "La-Era-3.png",
+  "interior": true,
+  "nitidez": 0.53
+ },
+ {
+  "nombre": "era-arcon",
+  "ancho": 800,
+  "alto": 508,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "fuente": "La-Era-2.png",
+  "interior": true,
+  "nitidez": 0.51
+ },
+ {
+  "nombre": "parreiro-cama",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "fuente": "El-Parreiro.png",
+  "interior": true,
+  "nitidez": 0.82
+ },
+ {
+  "nombre": "parreiro-sala",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "fuente": "apartamento-parreiro.jpg",
+  "interior": true,
+  "nitidez": 0.75
+ },
+ {
+  "nombre": "parreiro-ventana",
+  "ancho": 800,
+  "alto": 511,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "fuente": "El-parreiro-4.png",
+  "interior": true,
+  "nitidez": 0.47
+ },
+ {
+  "nombre": "parreiro-forja",
+  "ancho": 800,
+  "alto": 450,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "fuente": "parreiro.jpg",
+  "interior": true,
+  "nitidez": 0.7
+ },
+ {
+  "nombre": "parreiro-aparador",
+  "ancho": 800,
+  "alto": 505,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "fuente": "El-Parreiro-3.png",
+  "interior": true,
+  "nitidez": 0.53
+ },
+ {
+  "nombre": "parreiro-bano",
+  "ancho": 533,
+  "alto": 800,
+  "anchos": [
+   400,
+   533
+  ],
+  "apartamento": "parreiro",
+  "fuente": "baño-parreiro.jpg",
+  "interior": true,
+  "nitidez": 0.71
+ },
+ {
+  "nombre": "pradin-habitacion",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "fuente": "El-Pradín.png",
+  "interior": true,
+  "nitidez": 0.86
+ },
+ {
+  "nombre": "pradin-sala",
+  "ancho": 800,
+  "alto": 533,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "fuente": "El-Pradín-apartamentos-sierra.png",
+  "interior": true,
+  "nitidez": 0.87
+ },
+ {
+  "nombre": "pradin-cocina",
+  "ancho": 800,
+  "alto": 510,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "fuente": "El-pradín-4.png",
+  "interior": true,
+  "nitidez": 0.54
+ },
+ {
+  "nombre": "pradin-ventana",
+  "ancho": 554,
+  "alto": 800,
+  "anchos": [
+   400,
+   554
+  ],
+  "apartamento": "pradin",
+  "fuente": "El-pradín-apartamentos-S.png",
+  "interior": true,
+  "nitidez": 0.46
+ },
+ {
+  "nombre": "pradin-bano",
+  "ancho": 800,
+  "alto": 466,
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "fuente": "baño-pradin.jpg",
+  "interior": true,
+  "nitidez": 0.66
+ },
+ {
+  "nombre": "pradin-camas",
+  "ancho": 567,
+  "alto": 362,
+  "anchos": [
+   567
+  ],
+  "apartamento": "pradin",
+  "fuente": "at-sierra-el-pradc3adn-2.jpg",
+  "interior": true,
+  "nitidez": 0.92
+ }
+]
