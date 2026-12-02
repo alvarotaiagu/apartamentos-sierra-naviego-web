@@ -1,0 +1,27 @@
+<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Sin cookies de análisis ni de publicidad: solo se guarda en tu navegador que has visto este aviso. El mapa es de Google y solo se carga si lo pides. <a href="cookies.html">Más información</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--marca btn--peq" type="button" id="ck-si">Entendido</button>
+    <button class="btn btn--linea btn--peq" type="button" id="ck-no">Solo lo necesario</button>
+  </div>
+</div>
+
+<!-- el visor de fotos: se abre por el NOMBRE de la foto, no por su puesto -->
+<dialog class="visor" id="visor" aria-label="Fotos">
+  <figure class="visor__fig"><img id="visor-img" alt=""><figcaption id="visor-pie"></figcaption></figure>
+  <button class="visor__btn visor__ant" type="button" data-visor-paso="-1" aria-label="Foto anterior"><svg class="ico" width="26" height="26" aria-hidden="true"><use href="#i-izquierda" width="26" height="26"/></svg></button>
+  <button class="visor__btn visor__sig" type="button" data-visor-paso="1" aria-label="Foto siguiente"><svg class="ico" width="26" height="26" aria-hidden="true"><use href="#i-derecha" width="26" height="26"/></svg></button>
+  <button class="visor__btn visor__cerrar" type="button" data-visor-cerrar aria-label="Cerrar"><svg class="ico" width="24" height="24" aria-hidden="true"><use href="#i-cerrar" width="24" height="24"/></svg></button>
+  <p class="visor__cuenta" id="visor-cuenta" aria-live="polite"></p>
+</dialog>
+
+<!-- el foco del teclado: un marco de lámina, con sus cuatro esquinas marcadas (lo coloca main.js) -->
+<svg class="marco-foco" id="marco-foco" aria-hidden="true" focusable="false"><path class="marco-foco__borde"/><path class="marco-foco__esquinas"/></svg>
+
+<!-- MANDO DE MAQUETA (no viaja al cliente): solo con ?revision -->
+<div class="mando" id="mando" role="group" aria-label="Dos versiones de la misma web" hidden>
+  <span class="mando__eti">Versión</span>
+  <button type="button" data-densidad="mundo" aria-pressed="true">Mundo</button>
+  <button type="button" data-densidad="sobria" aria-pressed="false">Sobria</button>
+</div>
+<!-- fin del MANDO DE MAQUETA -->

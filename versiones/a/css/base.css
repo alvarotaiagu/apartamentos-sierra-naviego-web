@@ -1,0 +1,82 @@
+/* Apartamentos Sierra · versión A «Mundo» · base: variables, letras, botones, foco y utilidades.
+   Un solo tema, OSCURO: la pizarra de noche (gris azulado casi negro, el de las lajas mojadas), texto de cal fría y el
+   granate de su web (#6D2A13) aclarado en OKLCH con el mismo matiz (L 0,82 · C 0,08 · h 38,6 → #F2B39E) para lo que es
+   texto, botón o trazo sobre lo oscuro: el granate tal cual no se lee aquí (WCAG 1,6). El granate de verdad queda para
+   superficies grandes (el sello de la demostración). Contraste: node scripts/paleta.mjs (WCAG 2 y APCA).
+   Ningún texto se apaga con opacidad: se apaga con color. Una sola escala de esquinas: 0 (todo recto, como un plano). */
+:root {
+  --marca: #6D2A13;            /* el granate tostado de su web: superficies */
+  --acento: #F2B39E;           /* el granate aclarado: botones, enlaces, trazos y foco */
+  --acento-fuerte: #FFC6B1;    /* botón al pasar */
+  --sobre-acento: #131B1E;     /* texto sobre el acento */
+  --acento-texto: #F2B39E;
+  --foco: #F2B39E;
+  --fondo: #0E1518;            /* la pizarra de noche */
+  --fondo-2: #131B1E;
+  --superficie: #192125;       /* las fichas */
+  --superficie-2: #222B30;
+  --texto: #E9ECE8;            /* la cal fría */
+  --texto-suave: #B7BFC2;
+  --linea: #2C363B;
+  --linea-fuerte: #727C82;
+  --sobre-marca: #F4EDE9;
+  --prado: #9CC08A;            /* los días libres del calendario (el verde de su prado, aclarado) */
+
+  --letra-texto: "Spline Sans", "Spline reserva", system-ui, sans-serif;
+  --letra-cifras: "Spline Sans Mono", "Spline Mono reserva", ui-monospace, monospace;
+
+  --gutter: clamp(16px, 3.2vw, 44px);
+  --ancho: 1320px;
+  --cabecera: 64px;
+  --curva: cubic-bezier(.16, 1, .3, 1);
+  --seccion: clamp(4.5rem, 9vw, 8rem);
+  color-scheme: dark;
+}
+@media (max-width: 699px) { :root { --cabecera: 56px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-padding-top: calc(var(--cabecera) + 12px); background: var(--fondo); }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 1.0625rem/1.6 var(--letra-texto); text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img { display: block; max-width: 100%; height: auto; }
+svg { max-width: none; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.04; letter-spacing: -.018em; text-wrap: balance; }
+p { margin: 0 0 1em; text-wrap: pretty; }
+a { color: var(--acento-texto); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; }
+b, strong { font-weight: 600; }
+.cifra { font-family: var(--letra-cifras); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.env { width: min(100% - 2 * var(--gutter), var(--ancho)); margin-inline: auto; }
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ico { flex: none; fill: currentColor; vertical-align: middle; }
+.ico .ico-capa { fill: var(--ico-capa, var(--acento)); opacity: .3; }
+.hueco-txt { color: var(--acento-texto); font-style: normal; }
+.fino { font-size: .875rem; line-height: 1.5; color: var(--texto-suave); }
+
+/* botones: rectos, una sola altura por tamaño */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 46px; padding: .62em 1.15em; border: 1px solid transparent; border-radius: 0; font: 500 1rem/1.1 var(--letra-texto); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s var(--curva); }
+.btn:active { transform: translateY(1px); }
+.btn--marca { background: var(--acento); color: var(--sobre-acento); }
+.btn--marca:hover { background: var(--acento-fuerte); }
+.btn--linea { border-color: var(--linea-fuerte); color: var(--texto); background: transparent; }
+.btn--linea:hover { border-color: var(--texto); }
+.btn--peq { min-height: 38px; padding: .45em .85em; font-size: .9375rem; }
+.btn .ico { width: 1.1em; height: 1.1em; }
+
+/* el foco del teclado: un marco de plano, con las cuatro esquinas marcadas como en una lámina (§5 bis) */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 4px; box-shadow: 0 0 0 4px var(--fondo); }
+.foco-plano :focus-visible { outline: none; box-shadow: none; }
+.marco-foco { position: absolute; left: 0; top: 0; z-index: 90; pointer-events: none; display: none; color: var(--foco); }
+.marco-foco.es-fijo { position: fixed; }
+.marco-foco.es-visible { display: block; }
+.marco-foco path { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.marco-foco .marco-foco__esquinas { stroke-width: 4; stroke-linecap: square; }
+
+.saltar { position: absolute; left: var(--gutter); top: -60px; z-index: 100; padding: .6em 1em; background: var(--acento); color: var(--sobre-acento); text-decoration: none; }
+.saltar:focus { top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}

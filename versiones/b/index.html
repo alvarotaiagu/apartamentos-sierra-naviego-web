@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es" data-franja="dia">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Propuesta de web para Apartamentos Sierra · versión B «La casa a esta hora». No encargada: sin publicar.
+     index.html y las legales los genera construir.mjs: no se editan a mano. -->
+<title>Apartamentos Sierra · Apartamentos rurales en Palacio de Naviego, Cangas del Narcea (Asturias)</title>
+<meta name="description" content="Tres apartamentos rurales en una casa de piedra de pizarra de más de 250 años, con panera propia, en Palacio de Naviego (Cangas del Narcea, Asturias).">
+<script>
+/* (Copia de ../../js/ahora.js.) Apartamentos Sierra · la fecha y la hora comunes a toda la web (contrato con Lugar 3D; receta de Valles del Narcea).
+   window.Sierra.ahora() → Date. Sin parámetros, es ahora mismo. Para probar: ?fecha=AAAA-MM-DD y ?hora=HH:MM
+   (hora de Madrid). Lo usan el calendario del simulador y el sol y la estación del 3D (Lugar).
+   Sierra.madrid(date) → { anio, mes, dia, hora, minuto, diaSemana } en hora de Madrid. */
+(function (w) {
+  'use strict';
+  var C = (w.Sierra = w.Sierra || {});
+  var q = null;
+  try { q = new URLSearchParams(w.location.search); } catch (e) { /* sin URLSearchParams */ }
+
+  function partes(t) {
+    var p = {};
+    try {
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        .formatToParts(new Date(t)).forEach(function (x) { p[x.type] = +x.value; });
+    } catch (e) {
+      var u = new Date(t + 3600000);
+      p = { year: u.getUTCFullYear(), month: u.getUTCMonth() + 1, day: u.getUTCDate(), hour: u.getUTCHours(), minute: u.getUTCMinutes() };
+    }
+    return p;
+  }
+  // el instante en que en Madrid son las hh:mi del día a-m-d
+  function desdeMadrid(a, m, d, hh, mi) {
+    var base = Date.UTC(a, m - 1, d, hh, mi), x = base - 3600000;
+    for (var k = 0; k < 3; k++) {
+      var v = partes(x), vista = Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute);
+      if (vista === base) break;
+      x += base - vista;
+    }
+    return x;
+  }
+  var hq = q && q.get('hora'), fq = q && q.get('fecha');
+  var mh = hq && /^(\d{1,2}):(\d{2})$/.exec(hq), mf = fq && /^(\d{4})-(\d{2})-(\d{2})$/.exec(fq);
+  var arranque = Date.now(), fijo = null;
+  if (mh || mf) {
+    var p = partes(arranque);
+    fijo = desdeMadrid(mf ? +mf[1] : p.year, mf ? +mf[2] : p.month, mf ? +mf[3] : p.day, mh ? +mh[1] : p.hour, mh ? +mh[2] : p.minute);
+  }
+  // con fecha u hora de prueba, el reloj sigue andando desde ese instante
+  C.ahora = function () { return new Date(fijo === null ? Date.now() : fijo + (Date.now() - arranque)); };
+  C.deprueba = fijo !== null;
+  C.madrid = function (fecha) {
+    var t = (fecha || C.ahora()).getTime(), v = partes(t);
+    return { anio: v.year, mes: v.month, dia: v.day, hora: v.hour, minuto: v.minute, diaSemana: new Date(Date.UTC(v.year, v.month - 1, v.day)).getUTCDay() };
+  };
+  C.desdeMadrid = function (a, m, d, hh, mi) { return new Date(desdeMadrid(a, m, d, hh || 0, mi || 0)); };
+})(window);
+/* Apartamentos Sierra · versión B · el sol y la luna de Naviego (sin dependencias; vale en el navegador y en Node).
+   - sol(fecha, lat, lon): fórmulas de la NOAA / Meeus, LA MISMA receta que js/lugar.js de la raíz (validada contra JPL
+     Horizons en Valles del Narcea). Devuelve { azimut, altura (aparente, con refracción), alturaGeometrica }.
+   - luna(fecha, lat, lon): fórmulas de SunCalc (V. Agafonkin), como js/lugar.js: { alt, az, luz (0-1), fase }.
+   - dia(anio, mes, dia, casa): el día en Naviego, minuto a minuto (hora de Madrid): cuándo sale y se pone el sol
+     (astronómico: centro a −0,833° geométricos), el crepúsculo civil (−6°) y, con casa.horizonte (el perfil del monte
+     visto desde la casa, data/lugar-casa.json: 360 valores, MDT05/MDT25 del IGN, sin árboles ni casas), los TRAMOS en
+     que el sol asoma por encima del monte para la casa. Minutos desde las 0:00 de Madrid.
+   Sierra.sol = { sol, luna, dia, desdeMadrid, madrid, hm }. */
+(function (raiz) {
+  'use strict';
+  var RAD = Math.PI / 180;
+  var lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  function sol(f, lat, lon) {
+    var jd = f.valueOf() / 864e5 + 2440587.5, T = (jd - 2451545) / 36525;
+    var L0 = (((280.46646 + T * (36000.76983 + T * 0.0003032)) % 360) + 360) % 360;
+    var M = 357.52911 + T * (35999.05029 - 0.0001537 * T), Mr = M * RAD;
+    var e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    var C = Math.sin(Mr) * (1.914602 - T * (0.004817 + 0.000014 * T)) + Math.sin(2 * Mr) * (0.019993 - 0.000101 * T) + Math.sin(3 * Mr) * 0.000289;
+    var om = (125.04 - 1934.136 * T) * RAD;
+    var lam = (L0 + C - 0.00569 - 0.00478 * Math.sin(om)) * RAD;
+    var eps = (23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(om)) * RAD;
+    var dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    var y = Math.tan(eps / 2); y *= y;
+    var L0r = L0 * RAD;
+    var eqT = 4 / RAD * (y * Math.sin(2 * L0r) - 2 * e * Math.sin(Mr) + 4 * e * y * Math.sin(Mr) * Math.cos(2 * L0r) - 0.5 * y * y * Math.sin(4 * L0r) - 1.25 * e * e * Math.sin(2 * Mr));
+    var minUTC = (((f.valueOf() % 864e5) + 864e5) % 864e5) / 6e4;
+    var tst = (((minUTC + eqT + 4 * lon) % 1440) + 1440) % 1440;
+    var ha = (tst / 4 - 180) * RAD, la = lat * RAD;
+    var cosZ = lim(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha), -1, 1);
+    var geo = 90 - Math.acos(cosZ) / RAD;
+    var az = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) / RAD + 180 + 360) % 360;
+    var refr = geo > -1 ? 1.02 / Math.tan((geo + 10.3 / (geo + 5.11)) * RAD) / 60 : 0;
+    return { azimut: az, altura: geo + refr, alturaGeometrica: geo };
+  }
+
+  var J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
+  var diasJ = function (f) { return f.valueOf() / 864e5 - 0.5 + J1970 - J2000; };
+  var ascRec = function (l, b) { return Math.atan2(Math.sin(l) * Math.cos(OBL) - Math.tan(b) * Math.sin(OBL), Math.cos(l)); };
+  var declin = function (l, b) { return Math.asin(Math.sin(b) * Math.cos(OBL) + Math.cos(b) * Math.sin(OBL) * Math.sin(l)); };
+  function luna(f, lat, lon) {
+    var d = diasJ(f), phi = RAD * lat;
+    var L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.22935 * d);
+    var l = L + RAD * 6.289 * Math.sin(M), b = RAD * 5.128 * Math.sin(F), dist = 385001 - 20905 * Math.cos(M);
+    var ra = ascRec(l, b), dec = declin(l, b);
+    var Ms = RAD * (357.5291 + 0.98560028 * d), Ls = Ms + RAD * (1.9148 * Math.sin(Ms) + 0.02 * Math.sin(2 * Ms) + 0.0003 * Math.sin(3 * Ms)) + RAD * 102.9372 + Math.PI;
+    var sra = ascRec(Ls, 0), sdec = declin(Ls, 0);
+    var H = RAD * (280.16 + 360.9856235 * d) + RAD * lon - ra;
+    var alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / RAD;
+    var az = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)) / RAD + 180 + 360) % 360;
+    var fi = Math.acos(Math.sin(sdec) * Math.sin(dec) + Math.cos(sdec) * Math.cos(dec) * Math.cos(sra - ra));
+    var inc = Math.atan2(149598000 * Math.sin(fi), dist - 149598000 * Math.cos(fi));
+    var ang = Math.atan2(Math.cos(sdec) * Math.sin(sra - ra), Math.sin(sdec) * Math.cos(dec) - Math.cos(sdec) * Math.sin(dec) * Math.cos(sra - ra));
+    return { alt: alt, az: az, luz: (1 + Math.cos(inc)) / 2, fase: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI };
+  }
+
+  /* hora de Madrid (receta de js/ahora.js) */
+  var fmt = null;
+  function partes(t) {
+    var p = {};
+    try {
+      fmt = fmt || new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      fmt.formatToParts(new Date(t)).forEach(function (x) { p[x.type] = +x.value; });
+    } catch (er) {
+      var u = new Date(t + 3600000);
+      p = { year: u.getUTCFullYear(), month: u.getUTCMonth() + 1, day: u.getUTCDate(), hour: u.getUTCHours(), minute: u.getUTCMinutes() };
+    }
+    return p;
+  }
+  function desdeMadrid(a, m, d, hh, mi) {
+    var base = Date.UTC(a, m - 1, d, hh || 0, mi || 0), x = base - 3600000;
+    for (var k = 0; k < 3; k++) { var v = partes(x), vista = Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute); if (vista === base) break; x += base - vista; }
+    return x;
+  }
+  function madrid(f) { var v = partes(f.valueOf()); return { anio: v.year, mes: v.month, dia: v.day, hora: v.hour, minuto: v.minute, min: v.hour * 60 + v.minute }; }
+  var hm = function (m) { m = Math.round(m); m = ((m % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+
+  var cache = {};
+  function dia(a, m, d, casa) {
+    var k = a + '-' + m + '-' + d + '@' + casa.lat;
+    if (cache[k]) return cache[k];
+    var t0 = desdeMadrid(a, m, d, 0, 0), H = casa.horizonte;
+    var r = { sale: null, pone: null, albaCivil: null, nocheCivil: null, tramos: [], mediodia: null, alturaMax: -90, muestras: [] };
+    var antes = null, visto = false;
+    for (var i = 0; i <= 1440; i += 2) {
+      var s = sol(new Date(t0 + i * 60000), casa.lat, casa.lon), g = s.alturaGeometrica;
+      var hz = H ? H[Math.round(s.azimut) % 360] : 0, v = s.altura > hz;
+      if (i % 10 === 0) r.muestras.push([i, Math.round(s.altura * 10) / 10]);
+      if (antes) {
+        if (antes.g < -0.833 && g >= -0.833) r.sale = i;
+        if (antes.g >= -0.833 && g < -0.833) r.pone = i;
+        if (antes.g < -6 && g >= -6) r.albaCivil = i;
+        if (antes.g >= -6 && g < -6) r.nocheCivil = i;
+        if (v && !visto) r.tramos.push([i, null]);
+        if (!v && visto) r.tramos[r.tramos.length - 1][1] = i;
+      } else if (v) r.tramos.push([0, null]);
+      if (s.altura > r.alturaMax) { r.alturaMax = s.altura; r.mediodia = i; }
+      antes = { g: g }; visto = v;
+    }
+    r.tramos.forEach(function (t) { if (t[1] === null) t[1] = 1440; });
+    // el sol rozando el borde del monte da cortes de 2 a 4 minutos: tramos separados por 6 minutos o menos, uno solo
+    r.tramos = r.tramos.reduce(function (acc, t) { var u = acc[acc.length - 1]; if (u && t[0] - u[1] <= 6) u[1] = t[1]; else acc.push(t); return acc; }, []);
+    r.alturaMax = Math.round(r.alturaMax * 10) / 10;
+    cache[k] = r;
+    return r;
+  }
+  var S = (raiz.Sierra = raiz.Sierra || {});
+  S.sol = { sol: sol, luna: luna, dia: dia, desdeMadrid: desdeMadrid, madrid: madrid, hm: hm };
+})(typeof window !== 'undefined' ? window : globalThis);
+window.Sierra.casa = {"lat":43.068783,"lon":-6.547027,"horizonte":[7.1,6.9,6.6,6.3,5.9,5.6,5.9,6.2,6.5,6.8,7.1,7.3,7.6,7.8,8,8.3,8.5,8.7,8.9,9.2,9.4,9.6,9.8,10,10.3,10.5,10.8,11.2,11.4,11.6,11.6,11.8,11.9,12,12.2,12.2,12.3,12.4,12.6,12.7,12.8,12.9,13,13.1,13.3,13.7,13.9,14.1,14.4,14.9,15.3,15.6,15.7,16.1,16.2,16.1,15.9,15.9,16,16.2,16.4,16.6,16.8,16.8,16.9,17,17.2,17.3,17.3,17.5,17.4,17.5,17.6,17.8,17.9,18,18.1,18,17.9,17.8,17.5,17.3,17.1,16.9,16.7,16.5,16.3,16.1,16,15.7,15.4,15.1,14.8,14.7,14.3,14,13.7,13.4,12.9,12.6,12.3,12.1,11.7,11.3,10.9,10.7,10.6,10.5,10.5,10.6,10.5,10.3,9.9,9.5,9,8.6,8.2,7.7,6.8,6.5,7,7.4,7.8,8.2,8.7,9,9.4,9.8,10.5,11.3,11.6,12.1,12.6,13.1,13.5,13.9,14.2,14.5,14.7,15.1,15.1,15.3,15.5,15.7,15.9,16,16.1,16.3,16.4,16.5,16.7,17.1,17.6,18,18.4,18.7,18.7,18.6,18.4,18.3,18.1,18.3,18.4,18.4,18.3,18.2,18.1,18,17.8,17.7,17.6,17.6,17.5,17.3,17.2,17,16.9,16.9,17,17.4,17.9,18.3,19.1,19.5,20.1,20.4,20.7,21.1,21.6,22.1,22.4,22.8,23.5,23.8,23.9,23.9,24.1,24.3,24.4,24.6,24.7,24.8,25,25.3,25.5,25.7,26,26.1,26.2,26.2,26.2,26.4,26.6,26.7,26.7,26.7,26.9,27.1,27.1,27,27.1,27,27,27,27.1,27.1,27.3,27.4,27.6,27.8,27.9,28.2,28.5,28.8,28.9,29,29.1,29.2,29.1,28.9,28.8,28.9,29,29,29.1,29.1,29.1,29.4,29.5,29.5,29.3,29.2,29.2,29.2,29.1,29.1,29,28.8,28.5,28.2,27.8,27.2,27.1,26.9,26.6,26.3,25.9,25.6,25,24.5,24,23.4,22.7,21.9,21.1,20.2,19.6,19.3,19.2,19.2,19.2,19,18.6,18.4,18.2,18.1,18.2,18.3,18.4,18.3,18.2,17.9,17.7,17.4,17.1,16.8,16.5,16.3,15.9,15.4,14.7,13.9,13,12.2,12.3,12.3,12.4,12.4,12.5,12.5,12.6,12.7,12.8,13,13.1,13.2,13.2,13.3,13.4,13.6,13.6,13.6,13.6,13.6,13.6,13.6,13.6,13.7,13.6,13.5,13.5,13.5,13.4,13.3,13.1,12.8,12.7,12.4,12.2,11.9,11.5,11.1,10.8,10.4,10.1,9.7,9.3,8.9,8.4,8.2,8.2,8.3,8.4,8.2,8.1,8.2,8.2,8,7.7,7.4],"camara":{"rumbo":40,"campo":70}};
+/* Apartamentos Sierra · versión B · arranque (va EN LÍNEA en el <head>, después de ahora.js y sol.js, para que la
+   página pinte ya con la luz de su hora y no salte de día a noche al cargar).
+   - Clases: js, revision y densidad-sobria (MANDO DE MAQUETA, solo con ?revision), quieto (movimiento reducido).
+   - Sierra.luz.para(fecha) → la luz de Naviego a esa hora: altura y rumbo del sol, si asoma por encima del monte para la
+     casa (Sierra.casa.horizonte), la franja (amanecer, día, atardecer, noche: la paleta de la página) y los valores
+     visuales (colores del cielo, filtro y tinte de la foto, luz lateral, ventanas encendidas, estrellas).
+   - Sierra.luz.aplicar(luz) los escribe como variables CSS en <html> (y data-franja, data-cielo).
+   - Sierra.luz.momento(nombre, fecha) → la hora de «amanecer», «dia», «atardecer» o «noche» de ese día, calculada.
+   Sin JS: la página es de día (data-franja="dia" en el HTML y los colores por defecto del CSS). Con movimiento reducido
+   también arranca de día (encargo: «la casa de día, quieta y completa»), y la hora se puede cambiar a mano. */
+(function (w, d) {
+  'use strict';
+  var h = d.documentElement, S = (w.Sierra = w.Sierra || {});
+  h.classList.add('js');
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* nada */ }
+  if (!location.hash) w.scrollTo(0, 0);
+  var q = null;
+  try { q = new URLSearchParams(location.search); } catch (e) { /* nada */ }
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  if (q && q.has('revision')) {
+    h.classList.add('revision');
+    if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+  }
+  // fin del MANDO DE MAQUETA
+  var quieto = !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (quieto) h.classList.add('quieto');
+
+  var lisa = function (a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  var rgb = function (hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  var hex = function (c) { return '#' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0'); }).join(''); };
+  var mezcla = function (a, b, t) { var x = rgb(a), y = rgb(b); return hex([0, 1, 2].map(function (i) { return x[i] + (y[i] - x[i]) * t; })); };
+  var lum = function (c) { return rgb(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); };
+
+  // el cielo de Naviego según la altura del sol: cénit, medio y horizonte (el de día, claro: el texto va oscuro encima)
+  // (a 4,5° hay un SALTO a propósito: entre el cielo oscuro del alba o del ocaso y el claro de día no hay ningún color
+  // intermedio sobre el que se lea bien ni el texto claro ni el oscuro; la transición CSS de 1,6 s lo suaviza)
+  var CIELO = [
+    [-18, '#060a17', '#0a1124', '#0f1730'], [-10, '#0a1331', '#121d44', '#1d2952'], [-6, '#152251', '#262f5f', '#5a4f78'],
+    [-3, '#22356c', '#363f74', '#b07a83'], [0, '#2d4783', '#454b80', '#eb9f80'], [3, '#38579a', '#44528a', '#f4c59c'],
+    [4.5, '#3d5c99', '#46548a', '#f3cfa8'], [4.5, '#8db3dd', '#c1d2e6', '#f1dcc6'], [14, '#9cc3e8', '#cde0f1', '#eaf0ef'], [40, '#94bfe8', '#c8def2', '#e8f0f3']];
+  function cielo(alt) {
+    if (alt <= CIELO[0][0]) return CIELO[0].slice(1);
+    for (var i = 1; i < CIELO.length; i++) if (alt <= CIELO[i][0]) {
+      var a = CIELO[i - 1], b = CIELO[i], t = (alt - a[0]) / (b[0] - a[0]);
+      return [mezcla(a[1], b[1], t), mezcla(a[2], b[2], t), mezcla(a[3], b[3], t)];
+    }
+    return CIELO[CIELO.length - 1].slice(1);
+  }
+  // el tinte de la foto (se multiplica sobre ella, solo donde hay casa)
+  var T = { noche: '#43578f', crep: '#a68cb4', dorado: '#ffd0a2', sombraTarde: '#c9b9cf', sol: '#fff8ee', sombra: '#dfe7f3' };
+  function tinte(alt, visible) {
+    if (alt < -8) return T.noche;
+    if (alt < -3) return mezcla(T.noche, T.crep, (alt + 8) / 5);
+    if (alt < 2) return mezcla(T.crep, visible ? T.dorado : T.sombraTarde, (alt + 3) / 5);
+    if (alt < 12) return mezcla(visible ? T.dorado : T.sombraTarde, visible ? T.sol : T.sombra, (alt - 2) / 10);
+    return visible ? T.sol : T.sombra;
+  }
+
+  // ¿el texto de la portada va claro (cielo oscuro) u oscuro (cielo claro)? Se mira el cielo donde va el texto: del cénit
+  // al 62 % del alto (el gradiente: cénit 0 %, medio 58 %, horizonte 88 %). Lo usa también scripts/paleta.mjs.
+  function zonaTexto(c) { return [c[0], mezcla(c[0], c[1], 0.5), c[1], mezcla(c[1], c[2], 0.12)]; }
+  function sobreOscuro(c) {
+    var z = zonaTexto(c), claroMin = 99, oscuroMin = 99;
+    z.forEach(function (f) { var L = lum(f); claroMin = Math.min(claroMin, (0.82 + 0.05) / (L + 0.05)); oscuroMin = Math.min(oscuroMin, (L + 0.05) / (0.0135 + 0.05)); });
+    return claroMin > oscuroMin;
+  }
+  function para(fecha) {
+    var C = S.casa, s = S.sol.sol(fecha, C.lat, C.lon), alt = s.altura;
+    var hz = C.horizonte ? C.horizonte[Math.round(s.azimut) % 360] : 0, visible = alt > hz;
+    var dia = lisa(-6, 6, alt);
+    var manana = s.azimut < 180;
+    var franja = alt < -6 ? 'noche' : alt < 6 ? (manana ? 'amanecer' : 'atardecer') : 'dia';
+    var rel = ((s.azimut - C.camara.rumbo + 540) % 360) - 180;          // el sol respecto a hacia dónde mira la foto
+    var brillo = 0.26 + 0.74 * dia, sat = 0.42 + 0.58 * dia;
+    if (visible && alt > 0) { brillo *= 1 + 0.05 * lisa(0, 8, alt); sat *= 1 + 0.06 * lisa(0, 8, alt); }
+    else if (alt > 0) brillo *= 1 - 0.1 * lisa(0, 10, alt);
+    var c = cielo(alt);
+    var oscuro = sobreOscuro(c);
+    var luzLado = visible ? lisa(0, 4, alt) * (0.35 + 0.35 * Math.abs(Math.sin(rel * Math.PI / 180))) : 0;
+    return {
+      fecha: fecha, altura: alt, rumbo: s.azimut, horizonte: hz, visible: visible, franja: franja, rel: rel,
+      cielo: c, oscuro: oscuro,
+      vars: {
+        '--c-cenit': c[0], '--c-medio': c[1], '--c-horizonte': c[2],
+        '--foto-brillo': brillo.toFixed(3), '--foto-sat': sat.toFixed(3),
+        '--tinte': tinte(alt, visible),
+        '--luz-a': luzLado.toFixed(3), '--luz-dir': rel < 0 ? '90deg' : '270deg',
+        '--luces': (1 - lisa(-7, -1, alt)).toFixed(3),
+        '--estrellas': (1 - lisa(-12, -4, alt)).toFixed(3),
+        '--resplandor-a': ((visible ? 0.55 : 0.85) * (1 - lisa(6, 16, alt)) * lisa(-9, -2, alt) * (1 - lisa(80, 130, Math.abs(rel)))).toFixed(3),  // solo si el sol cae hacia donde mira la foto
+      },
+    };
+  }
+  function aplicar(L, el) {
+    el = el || h;
+    for (var k in L.vars) el.style.setProperty(k, L.vars[k]);
+    if (el === h) { h.setAttribute('data-franja', L.franja); h.setAttribute('data-cielo', L.oscuro ? 'oscuro' : 'claro'); }
+    else { el.setAttribute('data-franja-pie', L.franja); el.setAttribute('data-cielo', L.oscuro ? 'oscuro' : 'claro'); }
+  }
+  function momento(nombre, fecha) {
+    var m = S.sol.madrid(fecha), D = S.sol.dia(m.anio, m.mes, m.dia, S.casa);
+    var largo = D.tramos.slice().sort(function (a, b) { return (b[1] - b[0]) - (a[1] - a[0]); })[0];
+    var min = nombre === 'amanecer' ? D.sale + 14
+      : nombre === 'atardecer' ? D.pone - 12
+      : nombre === 'noche' ? Math.min(23 * 60 + 50, Math.max((D.nocheCivil || 1320) + 60, 22 * 60 + 30))
+      : largo ? Math.round((largo[0] + largo[1]) / 2) : D.mediodia;
+    return new Date(S.sol.desdeMadrid(m.anio, m.mes, m.dia, Math.floor(min / 60), min % 60));
+  }
+  S.luz = { para: para, aplicar: aplicar, momento: momento, cielo: cielo, lum: lum, mezcla: mezcla, zonaTexto: zonaTexto, sobreOscuro: sobreOscuro };
+  try {
+    var ahora = S.ahora ? S.ahora() : new Date();
+    S.luzInicial = para(quieto ? momento('dia', ahora) : ahora);
+    S.luzInicial.manual = quieto;
+    aplicar(S.luzInicial);
+  } catch (e) { /* sin luz calculada: la página se queda de día */ }
+})(window, document);
+</script>
+<link rel="preload" href="fuentes/rethink-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fuentes.css?v=de3c448a">
+<link rel="stylesheet" href="css/estilos.css?v=b38adbbd">
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="marca/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6D2A13">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Apartamentos Sierra · Palacio de Naviego">
+<meta property="og:description" content="Una casa de cuento, en el manto verde de Palacio de Naviego: La Era, El Parreiro y El Pradín.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<!-- Iconos: Phosphor Icons «duotone» (MIT, phosphoricons.com). Sprite generado por scripts/iconos.mjs: no editar a mano. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-cocina" viewBox="0 0 256 256"><path d="M216,80V184a24,24,0,0,1-24,24H64a24,24,0,0,1-24-24V80Z" opacity="0.2"/><path d="M88,48V16a8,8,0,0,1,16,0V48a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,128,56Zm32,0a8,8,0,0,0,8-8V16a8,8,0,0,0-16,0V48A8,8,0,0,0,160,56Zm92.8,46.4L224,124v60a32,32,0,0,1-32,32H64a32,32,0,0,1-32-32V124L3.2,102.4a8,8,0,0,1,9.6-12.8L32,104V80a8,8,0,0,1,8-8H216a8,8,0,0,1,8,8v24l19.2-14.4a8,8,0,0,1,9.6,12.8ZM208,88H48v96a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16Z"/></symbol>
+<symbol id="i-ropero" viewBox="0 0 256 256"><path d="M232,192H24a8,8,0,0,1-4.8-14.4L128,96l108.79,81.6A8,8,0,0,1,232,192Z" opacity="0.2"/><path d="M241.57,171.2,141.33,96l23.46-17.6A8,8,0,0,0,168,72a40,40,0,1,0-80,0,8,8,0,0,0,16,0,24,24,0,0,1,47.69-3.78L123.34,89.49l-.28.22L14.43,171.2A16,16,0,0,0,24,200H232a16,16,0,0,0,9.6-28.8ZM232,184H24l104-78,104,78Z"/></symbol>
+<symbol id="i-tele" viewBox="0 0 256 256"><path d="M152,72V208H40a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8Z" opacity="0.2"/><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64ZM40,80H144V200H40ZM216,200H160V80h56V200Zm-16-84a12,12,0,1,1-12-12A12,12,0,0,1,200,116Zm0,48a12,12,0,1,1-12-12A12,12,0,0,1,200,164Z"/></symbol>
+<symbol id="i-aseo" viewBox="0 0 256 256"><path d="M208,136v80a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V136a32,32,0,0,1,32-32h96A32,32,0,0,1,208,136Z" opacity="0.2"/><path d="M184,96.8V88a32,32,0,0,0-32-32H136V32h32a8,8,0,0,1,8,8,8,8,0,0,0,16,0,24,24,0,0,0-24-24H104a8,8,0,0,0,0,16h16V56H104A32,32,0,0,0,72,88v8.8A40.07,40.07,0,0,0,40,136v80a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136A40.07,40.07,0,0,0,184,96.8ZM104,72h48a16,16,0,0,1,16,16v8H88V88A16,16,0,0,1,104,72Zm96,144H56V136a24,24,0,0,1,24-24h96a24,24,0,0,1,24,24v80Z"/></symbol>
+<symbol id="i-calefaccion" viewBox="0 0 256 256"><path d="M160,138V48a32,32,0,0,0-64,0v90a56,56,0,1,0,64,0Zm-32,70a24,24,0,1,1,24-24A24,24,0,0,1,128,208Z" opacity="0.2"/><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 256 256"><path d="M238.2,87.69l-104,125.43a8,8,0,0,1-12.3,0L17.8,87.69a7.79,7.79,0,0,1,1.31-11.21,180.75,180.75,0,0,1,217.78,0A7.79,7.79,0,0,1,238.2,87.69Z" opacity="0.2"/><path d="M247.89,80.91a15.93,15.93,0,0,0-6.17-10.81A186.67,186.67,0,0,0,128,32,186.67,186.67,0,0,0,14.28,70.1,15.93,15.93,0,0,0,8.11,80.91,15.65,15.65,0,0,0,11.65,92.8l104,125.43A15.93,15.93,0,0,0,128,224h0a15.93,15.93,0,0,0,12.31-5.77l104-125.43A15.65,15.65,0,0,0,247.89,80.91ZM128,208,24.09,82.74A170.76,170.76,0,0,1,128,48,170.76,170.76,0,0,1,231.91,82.74Z"/></symbol>
+<symbol id="i-jardin" viewBox="0 0 256 256"><path d="M232,127.82c.09,33.94-28.41,63.3-62.34,64.16a63.72,63.72,0,0,1-41.66-14,63.71,63.71,0,0,1-41.65,14c-33.93-.86-62.44-30.22-62.35-64.16a64,64,0,0,1,40.13-59.2,68,68,0,0,1,127.74,0A64,64,0,0,1,232,127.82Z" opacity="0.2"/><path d="M198.1,62.59a76,76,0,0,0-140.2,0A71.71,71.71,0,0,0,16,127.8C15.9,166,48,199,86.14,200A72.22,72.22,0,0,0,120,192.47V232a8,8,0,0,0,16,0V192.47A72.17,72.17,0,0,0,168,200l1.82,0C208,199,240.11,166,240,127.8A71.71,71.71,0,0,0,198.1,62.59ZM169.45,184a56.08,56.08,0,0,1-33.45-10v-41l43.58-21.78a8,8,0,1,0-7.16-14.32L136,115.06V88a8,8,0,0,0-16,0v51.06L83.58,120.84a8,8,0,1,0-7.16,14.32L120,156.94v17a56,56,0,0,1-33.45,10C56.9,183.23,31.92,157.52,32,127.84A55.79,55.79,0,0,1,67.11,76a8,8,0,0,0,4.53-4.67,60,60,0,0,1,112.72,0A8,8,0,0,0,188.89,76,55.79,55.79,0,0,1,224,127.84C224.08,157.52,199.1,183.23,169.45,184Z"/></symbol>
+<symbol id="i-infantil" viewBox="0 0 256 256"><path d="M232,112H144V48a8,8,0,0,1,8-8h8A72,72,0,0,1,232,112Z" opacity="0.2"/><path d="M160,32h-8a16,16,0,0,0-16,16v56H55.2A40.07,40.07,0,0,0,16,72a8,8,0,0,0,0,16,24,24,0,0,1,24,24,80.09,80.09,0,0,0,80,80h40a80,80,0,0,0,0-160Zm63.48,72H166.81l41.86-33.49A63.73,63.73,0,0,1,223.48,104ZM160,48a63.59,63.59,0,0,1,36.69,11.61L152,95.35V48Zm0,128H120a64.09,64.09,0,0,1-63.5-56h167A64.09,64.09,0,0,1,160,176Zm-56,48a16,16,0,1,1-16-16A16,16,0,0,1,104,224Zm104,0a16,16,0,1,1-16-16A16,16,0,0,1,208,224Z"/></symbol>
+<symbol id="i-coche" viewBox="0 0 256 256"><path d="M224,112H32L61.89,44.75A8,8,0,0,1,69.2,40H186.8a8,8,0,0,1,7.31,4.75Z" opacity="0.2"/><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16V184h96v16a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM69.2,48H186.8l24.89,56H44.31ZM216,200H192V176a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v24H40V120H216Z"/></symbol>
+<symbol id="i-lavadora" viewBox="0 0 256 256"><path d="M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z" opacity="0.2"/><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208ZM128,64a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64Zm0,112a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176ZM200,68a12,12,0,1,1-12-12A12,12,0,0,1,200,68Zm-74.34,49.66-16,16a8,8,0,0,1-11.32-11.32l16-16a8,8,0,0,1,11.32,11.32Zm32-3.32a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32-11.32l32-32A8,8,0,0,1,157.66,114.34Z"/></symbol>
+<symbol id="i-panera" viewBox="0 0 256 256"><path d="M184,120v80H72V120Z" opacity="0.2"/><path d="M240,192h-8V130.57l1.49,2.08a8,8,0,1,0,13-9.3l-40-56a8,8,0,0,0-2-1.94L137,18.77l-.1-.07a16,16,0,0,0-17.76,0l-.1.07L51.45,65.42a8,8,0,0,0-2,1.94l-40,56a8,8,0,1,0,13,9.3L24,130.57V192H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,108.17,61.7,77.79,128,32l66.3,45.78L216,108.17V192H192V120a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v72H40Zm88,42L97,128H159Zm48-14.62v48.91L141.76,160ZM114.24,160,80,184.46V135.55ZM128,169.83,159,192H97ZM104,88a8,8,0,0,1,8-8h32a8,8,0,1,1,0,16H112A8,8,0,0,1,104,88Z"/></symbol>
+<symbol id="i-cama" viewBox="0 0 256 256"><path d="M248,112v56H112V80H216A32,32,0,0,1,248,112Z" opacity="0.2"/><path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"/></symbol>
+<symbol id="i-banera" viewBox="0 0 256 256"><path d="M240,104v40a48,48,0,0,1-48,48H64a48,48,0,0,1-48-48V104H136v40h64V104Z" opacity="0.2"/><path d="M240,96H208a8,8,0,0,0-8-8H136a8,8,0,0,0-8,8H64V52A12,12,0,0,1,76,40a12.44,12.44,0,0,1,12.16,9.59,8,8,0,0,0,15.68-3.18A28.32,28.32,0,0,0,76,24,28,28,0,0,0,48,52V96H16a8,8,0,0,0-8,8v40a56.06,56.06,0,0,0,56,56v16a8,8,0,0,0,16,0V200h96v16a8,8,0,0,0,16,0V200a56.06,56.06,0,0,0,56-56V104A8,8,0,0,0,240,96Zm-48,8v32H144V104Zm40,40a40,40,0,0,1-40,40H64a40,40,0,0,1-40-40V112H128v32a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V112h24Z"/></symbol>
+<symbol id="i-ducha" viewBox="0 0 256 256"><path d="M184,72,161.91,201.31a8,8,0,0,1-13.54,4.34l-98-98a8,8,0,0,1,4.34-13.54Z" opacity="0.2"/><path d="M64,236a12,12,0,1,1-12-12A12,12,0,0,1,64,236Zm20-44a12,12,0,1,0,12,12A12,12,0,0,0,84,192Zm-64,0a12,12,0,1,0,12,12A12,12,0,0,0,20,192Zm32-32a12,12,0,1,0,12,12A12,12,0,0,0,52,160ZM256,40a8,8,0,0,1-8,8H219.31L191.46,75.86,169.8,202.65a16,16,0,0,1-27.09,8.66l-98-98a16,16,0,0,1,8.69-27.1L180.14,64.54l30.2-30.2A8,8,0,0,1,216,32h32A8,8,0,0,1,256,40ZM174.21,81.79,56,102l98,98Z"/></symbol>
+<symbol id="i-personas" viewBox="0 0 256 256"><path d="M136,108A52,52,0,1,1,84,56,52,52,0,0,1,136,108Z" opacity="0.2"/><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></symbol>
+<symbol id="i-superficie" viewBox="0 0 256 256"><path d="M229.66,90.34,90.34,229.66a8,8,0,0,1-11.31,0L26.34,177a8,8,0,0,1,0-11.31L165.66,26.34a8,8,0,0,1,11.31,0L229.66,79A8,8,0,0,1,229.66,90.34Z" opacity="0.2"/><path d="M235.32,73.37,182.63,20.69a16,16,0,0,0-22.63,0L20.68,160a16,16,0,0,0,0,22.63l52.69,52.68a16,16,0,0,0,22.63,0L235.32,96A16,16,0,0,0,235.32,73.37ZM84.68,224,32,171.31l32-32,26.34,26.35a8,8,0,0,0,11.32-11.32L75.31,128,96,107.31l26.34,26.35a8,8,0,0,0,11.32-11.32L107.31,96,128,75.31l26.34,26.35a8,8,0,0,0,11.32-11.32L139.31,64l32-32L224,84.69Z"/></symbol>
+<symbol id="i-tel" viewBox="0 0 256 256"><path d="M223.94,174.08A48.33,48.33,0,0,1,176,216,136,136,0,0,1,40,80,48.33,48.33,0,0,1,81.92,32.06a8,8,0,0,1,8.3,4.8l21.13,47.2a8,8,0,0,1-.66,7.53L89.32,117a7.93,7.93,0,0,0-.54,7.81c8.27,16.93,25.77,34.22,42.75,42.41a7.92,7.92,0,0,0,7.83-.59l25-21.3a8,8,0,0,1,7.59-.69l47.16,21.13A8,8,0,0,1,223.94,174.08Z" opacity="0.2"/><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 256 256"><path d="M128,32A96,96,0,0,0,44.89,176.07L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47A96,96,0,1,0,128,32Zm24,152a80,80,0,0,1-80-80,32,32,0,0,1,32-32l16,32-12.32,18.47a48.19,48.19,0,0,0,25.85,25.85L152,136l32,16A32,32,0,0,1,152,184Z" opacity="0.2"/><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.62-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+<symbol id="i-correo" viewBox="0 0 256 256"><path d="M224,56l-96,88L32,56Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+<symbol id="i-mapa" viewBox="0 0 256 256"><path d="M160,72V216L96,184V40Z" opacity="0.2"/><path d="M228.92,49.69a8,8,0,0,0-6.86-1.45L160.93,63.52,99.58,32.84a8,8,0,0,0-5.52-.6l-64,16A8,8,0,0,0,24,56V200a8,8,0,0,0,9.94,7.76l61.13-15.28,61.35,30.68A8.15,8.15,0,0,0,160,224a8,8,0,0,0,1.94-.24l64-16A8,8,0,0,0,232,200V56A8,8,0,0,0,228.92,49.69ZM104,52.94l48,24V203.06l-48-24ZM40,62.25l48-12v127.5l-48,12Zm176,131.5-48,12V78.25l48-12Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 256 256"><path d="M128,24a80,80,0,0,0-80,80c0,72,80,128,80,128s80-56,80-128A80,80,0,0,0,128,24Zm0,112a32,32,0,1,1,32-32A32,32,0,0,1,128,136Z" opacity="0.2"/><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol>
+<symbol id="i-fuera" viewBox="0 0 256 256"><path d="M192,64V168L88,64Z" opacity="0.2"/><path d="M192,56H88a8,8,0,0,0-5.66,13.66L128.69,116,58.34,186.34a8,8,0,0,0,11.32,11.32L140,127.31l46.34,46.35A8,8,0,0,0,200,168V64A8,8,0,0,0,192,56Zm-8,92.69-38.34-38.34h0L107.31,72H184Z"/></symbol>
+<symbol id="i-info" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M144,176a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176Zm88-48A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128ZM124,96a12,12,0,1,0-12-12A12,12,0,0,0,124,96Z"/></symbol>
+<symbol id="i-cerrar" viewBox="0 0 256 256"><path d="M216,56V200a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40H200A16,16,0,0,1,216,56Z" opacity="0.2"/><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="i-izquierda" viewBox="0 0 256 256"><path d="M160,48V208L80,128Z" opacity="0.2"/><path d="M163.06,40.61a8,8,0,0,0-8.72,1.73l-80,80a8,8,0,0,0,0,11.32l80,80A8,8,0,0,0,168,208V48A8,8,0,0,0,163.06,40.61ZM152,188.69,91.31,128,152,67.31Z"/></symbol>
+<symbol id="i-derecha" viewBox="0 0 256 256"><path d="M176,128,96,208V48Z" opacity="0.2"/><path d="M181.66,122.34l-80-80A8,8,0,0,0,88,48V208a8,8,0,0,0,13.66,5.66l80-80A8,8,0,0,0,181.66,122.34ZM104,188.69V67.31L164.69,128Z"/></symbol>
+<symbol id="i-copiar" viewBox="0 0 256 256"><path d="M216,40V168H168V88H88V40Z" opacity="0.2"/><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
+<symbol id="i-sol" viewBox="0 0 256 256"><path d="M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z" opacity="0.2"/><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-luna" viewBox="0 0 256 256"><path d="M210.69,158.18A88,88,0,1,1,97.82,45.31,96.08,96.08,0,0,0,192,160,96.78,96.78,0,0,0,210.69,158.18Z" opacity="0.2"/><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></symbol>
+<symbol id="i-amanecer" viewBox="0 0 256 256"><path d="M192,144a64.33,64.33,0,0,1-2,16H66a64,64,0,1,1,126-16Z" opacity="0.2"/><path d="M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z"/></symbol>
+<symbol id="i-reloj" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol>
+<symbol id="i-ruta" viewBox="0 0 256 256"><path d="M224,200a24,24,0,1,1-24-24A24,24,0,0,1,224,200Z" opacity="0.2"/><path d="M200,168a32.06,32.06,0,0,0-31,24H72a32,32,0,0,1,0-64h96a40,40,0,0,0,0-80H72a8,8,0,0,0,0,16h96a24,24,0,0,1,0,48H72a48,48,0,0,0,0,96h97a32,32,0,1,0,31-40Zm0,48a16,16,0,1,1,16-16A16,16,0,0,1,200,216Z"/></symbol>
+<symbol id="i-monte" viewBox="0 0 256 256"><path d="M144,52a20,20,0,1,1,20,20A20,20,0,0,1,144,52Zm49.44,55.92a8,8,0,0,0-13.77,0l-33,55.75-21-35.67H50.35L8,200H248Z" opacity="0.2"/><path d="M164,80a28,28,0,1,0-28-28A28,28,0,0,0,164,80Zm0-40a12,12,0,1,1-12,12A12,12,0,0,1,164,40Zm90.88,155.92-54.56-92.08A15.87,15.87,0,0,0,186.55,96h0a15.85,15.85,0,0,0-13.76,7.84L146.63,148l-44.84-76.1a16,16,0,0,0-27.58,0L1.11,195.94A8,8,0,0,0,8,208H248a8,8,0,0,0,6.88-12.08ZM88,80l23.57,40H64.43ZM22,192l33-56h66l33,56Zm150.57,0-16.66-28.28L186.55,112,234,192Z"/></symbol>
+</svg>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="marca-sello" viewBox="0 0 32 32"><path d="M3 29V15L16 4l13 11v14z" fill="currentColor"/><circle cx="16" cy="18.5" r="5.2" fill="var(--sello-sol, #F3C58F)"/><path d="M3 29h26v-4.2c-3.2-1.6-6.5-2.4-13-2.4S6.2 23.2 3 24.8z" fill="var(--sello-monte, #2D4B3A)"/></symbol></svg>
+<header class="cab" id="cab">
+  <div class="cab__in">
+    <a class="marca" href="./" aria-label="Apartamentos Sierra: a la portada"><svg class="marca__sello" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#marca-sello"/></svg><span class="marca__nombre">Apartamentos <b>Sierra</b></span></a>
+    <nav class="cab__nav" aria-label="Principal">
+      <a href="#casa">La casa</a>
+      <a href="#apartamentos">Apartamentos</a>
+      <a href="#alrededor">Alrededor</a>
+      <a href="#llegar">Cómo llegar</a>
+    </nav>
+    <a class="btn btn--marca cab__reservar" href="#reservar">Ver fechas</a>
+    <button class="cab__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil"><span>Menú</span><svg class="cab__menu-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17h18M3 11h18M7 5h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="menu-movil" id="menu-movil" aria-hidden="true">
+    <nav aria-label="Menú">
+      <a href="#casa">La casa</a>
+      <a href="#apartamentos">Los tres apartamentos</a>
+      <a href="#alrededor">Si sales ahora</a>
+      <a href="#opiniones">Lo que dicen</a>
+      <a href="#reservar">Ver fechas</a>
+      <a href="#llegar">Cómo llegar</a>
+    </nav>
+    <p class="menu-movil__tel"><a class="cifra" href="tel:+34671808260">671 80 82 60</a><a href="https://wa.me/34671808260" target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a><a href="mailto:info@apartamentossierra.com">info@apartamentossierra.com</a></p>
+  </div>
+</header>
+<main id="contenido">
+  <style>@media (max-width: 567px) { .portada:not(.es-grande) .escena { left: clamp(calc(100vw - var(--ew)), calc(50vw - var(--centro-estrecho) * var(--ew)), 0px); transform: none; } .portada:not(.es-grande) .escena__foto { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 80%, transparent 100%); } }</style>
+  <section class="portada" id="portada" aria-labelledby="t-portada" data-modo="pequena" style="--fw:567px;--ar:1.5794;--base:0.47;--nk:2;--nar:3.0651;--centro-estrecho:0.66">
+    <div class="cielo" aria-hidden="true">
+      <div class="cielo__estrellas"></div>
+      <div class="cielo__resplandor"></div>
+      <div class="cielo__sol"></div>
+      <div class="cielo__luna"><span class="cielo__sombra"></span></div>
+    </div>
+    <div class="portada__texto env">
+      <div class="portada__dice">
+        <p class="portada__sobre">Apartamentos rurales · Palacio de Naviego</p>
+        <p class="portada__lema">Una casa de cuento, en el manto verde de Palacio de Naviego.</p>
+        <p class="portada__acc"><a class="btn btn--marca" href="#reservar">Ver fechas</a><a class="btn btn--linea" href="#apartamentos">Los tres apartamentos</a></p>
+      </div>
+      <div class="hora" id="hora" role="group" aria-labelledby="hora-tit" hidden>
+        <p class="hora__tit" id="hora-tit">La luz de Naviego, a esta hora</p>
+        <p class="hora__frase" id="hora-frase" aria-live="polite"></p>
+        <div class="hora__dial">
+          <label class="vh" for="hora-dial">Mover la hora del día</label>
+          <input class="hora__rango" type="range" id="hora-dial" min="0" max="1430" step="10" value="720">
+          <div class="hora__ejes" aria-hidden="true"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>24 h</span></div>
+        </div>
+        <div class="hora__botones">
+          <button type="button" data-momento="amanecer" aria-pressed="false"><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-amanecer" width="18" height="18"/></svg>Amanecer</button>
+          <button type="button" data-momento="dia" aria-pressed="false"><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-sol" width="18" height="18"/></svg>Día</button>
+          <button type="button" data-momento="atardecer" aria-pressed="false"><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-monte" width="18" height="18"/></svg>Atardecer</button>
+          <button type="button" data-momento="noche" aria-pressed="false"><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-luna" width="18" height="18"/></svg>Noche</button>
+          <button type="button" data-momento="ahora" class="hora__ahora" aria-pressed="true"><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-reloj" width="18" height="18"/></svg>Ahora</button>
+        </div>
+      </div>
+    </div>
+    <div class="portada__escenario">
+      <h1 class="nombre" id="t-portada"><span class="vh">Apartamentos Sierra</span><svg class="nombre__svg" viewBox="0 -24 2544 830" aria-hidden="true" focusable="false"><path class="nombre__l" style="--i:0" d="M237.5 816Q127.5 816 80.8 769.5Q34 723 29.5 615Q29 599 29 579.8Q29 560.5 30 541.2Q31 522 33.5 506H174.5Q172.5 542.5 172 578Q171.5 613.5 174.5 643Q177 667.5 192.2 680.8Q207.5 694 237.5 694Q267 694 280.8 680.8Q294.5 667.5 297.5 643Q299.5 626 300.2 609.2Q301 592.5 300.2 575.8Q299.5 559 297.5 542Q295.5 521 284.5 504Q273.5 487 249.5 481L167.5 460Q115.5 446.5 85 421.2Q54.5 396 40.8 358.5Q27 321 25.5 271Q25 249 25 231.8Q25 214.5 25.5 196Q28.5 124.5 49.8 80.5Q71 36.5 116.5 16.2Q162 -4 237.5 -4Q344 -4 392 42.2Q440 88.5 444.5 196Q445.5 217.5 444.8 248.5Q444 279.5 442.5 306H298.5Q300 271.5 300.5 237Q301 202.5 299.5 168Q299 144 282.2 131Q265.5 118 237.5 118Q207.5 118 193 131Q178.5 144 175.5 168Q172.5 193.5 172.5 219.5Q172.5 245.5 175.5 271Q178 291 189.5 307.5Q201 324 226.5 330L297.5 347Q353.5 360.5 385.8 386.8Q418 413 432.2 451.8Q446.5 490.5 448.5 542Q449 553.5 449 566Q449 578.5 448.5 591Q448 603.5 447.5 615Q443 723 395.8 769.5Q348.5 816 237.5 816Z"/><path class="nombre__l" style="--i:1" d="M514 806V6H664V806Z"/><path class="nombre__l" style="--i:2" d="M744 806V6H1090V138H894V333H1080V465H894V674H1090V806Z"/><path class="nombre__l" style="--i:3" d="M1152 806V6H1345Q1457 6 1506.8 51.2Q1556.5 96.5 1560 201Q1561 229 1561.2 250Q1561.5 271 1561.2 292Q1561 313 1560 341Q1558 406 1538.2 447.5Q1518.5 489 1477 511L1571 806H1412L1336 536H1302V806ZM1302 404H1345Q1376.5 404 1392.5 389.5Q1408.5 375 1410 349Q1411.5 324.5 1412 297.8Q1412.5 271 1412 244.2Q1411.5 217.5 1410 193Q1408.5 166.5 1392.5 152.2Q1376.5 138 1345 138H1302Z"/><path class="nombre__l" style="--i:4" d="M1629 806V6H1822Q1934 6 1983.8 51.2Q2033.5 96.5 2037 201Q2038 229 2038.2 250Q2038.5 271 2038.2 292Q2038 313 2037 341Q2035 406 2015.2 447.5Q1995.5 489 1954 511L2048 806H1889L1813 536H1779V806ZM1779 404H1822Q1853.5 404 1869.5 389.5Q1885.5 375 1887 349Q1888.5 324.5 1889 297.8Q1889.5 271 1889 244.2Q1888.5 217.5 1887 193Q1885.5 166.5 1869.5 152.2Q1853.5 138 1822 138H1779Z"/><path class="nombre__l" style="--i:5" d="M2076 806 2187 6H2423L2534 806H2380L2363 639H2247L2230 806ZM2261 507H2349L2331 330L2319 138H2291L2279 330Z"/></svg></h1>
+      <div class="escena">
+        <div class="escena__foto">
+          <picture><source type="image/webp" srcset="img/portada/casa-567.webp 567w" sizes="567px"><img class="escena__casa" src="img/portada/casa-567.png" srcset="img/portada/casa-567.png 567w" sizes="567px" width="567" height="359" alt="La casa de día, desde el jardín: el muro de lajas de pizarra, el tejado de losa con su velux, la puerta entre dos faroles, las sillas de madera en el patio enlosado y, detrás, el monte verde del valle" fetchpriority="high" decoding="async" onload="document.documentElement.classList.add('casa-lista')"></picture>
+          <div class="escena__tinte" style="-webkit-mask-image:url(img/portada/casa-567.webp);mask-image:url(img/portada/casa-567.webp)"></div>
+          <div class="escena__luz" style="-webkit-mask-image:url(img/portada/casa-567.webp);mask-image:url(img/portada/casa-567.webp)"></div>
+          <img class="escena__luces" style="-webkit-mask-image:url(img/portada/casa-567.webp);mask-image:url(img/portada/casa-567.webp)" src="img/portada/luces-567.webp" width="567" height="359" alt="" aria-hidden="true" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="casa" id="casa" aria-labelledby="t-casa">
+    <div class="env casa__in">
+      <div class="casa__texto">
+        <h2 class="sec-tit" id="t-casa">Una casa de pizarra con más de 250 años</h2>
+        <blockquote class="casa__cita"><p>«He nacido en esta casa, la que hoy son los apartamentos Sierra, en la que han vivido mis padres, los padres de mis padres y los padres de ellos.»</p><footer>Ángela, la dueña</footer></blockquote>
+        <p>Fue casa de labranza hasta que Ángela la convirtió en turismo rural, respetando el encanto de un hogar de más de 250 años: muros de lajas a hueso, tejado de losa, vigas y carpinterías de castaño y el patio enlosado de pizarra.</p>
+        <p class="casa__hoy" id="casa-hoy" hidden></p>
+      </div>
+      <dl class="casa__cifras">
+        <div><dt>Apartamentos</dt><dd><span class="gorda">3</span><span class="ud">La Era, El Parreiro y El Pradín</span></dd></div>
+        <div><dt>Años de casa</dt><dd><span class="gorda">+250</span><span class="ud">cuatro generaciones de la familia</span></dd></div>
+        <div><dt>Altitud</dt><dd><span class="gorda">578</span><span class="ud">metros, en el valle del Naviego</span></dd></div>
+        <div><dt>A Cangas del Narcea</dt><dd><span class="gorda">18</span><span class="ud">minutos en coche</span></dd></div>
+      </dl>
+      <figure class="casa__noche"><picture data-foto="noche"><source type="image/webp" srcset="img/fotos/noche-640.webp 640w, img/fotos/noche-960.webp 960w, img/fotos/noche-1200.webp 1200w" sizes="(max-width: 899px) 100vw, min(1200px, 62vw)"><img src="img/fotos/noche-640.jpg" srcset="img/fotos/noche-640.jpg 640w, img/fotos/noche-960.jpg 960w, img/fotos/noche-1200.jpg 1200w" sizes="(max-width: 899px) 100vw, min(1200px, 62vw)" width="1200" height="552" alt="La casa de noche, vista desde arriba: la fachada de piedra con la puerta de madera entre dos faroles encendidos, las ventanas iluminadas, el jardín y los árboles alrededor" loading="lazy" decoding="async"></picture><figcaption>La casa de noche, en una foto de su web.</figcaption></figure>
+      <ul class="casa__lista" aria-label="Lo que tiene la casa">
+        <li><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-panera" width="34" height="34"/></svg><b>Panera propia</b><small>de madera, con corredor, sobre pegollos de piedra</small></li>
+        <li><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-jardin" width="34" height="34"/></svg><b>Jardín común</b><small>césped, caminito de lajas, tumbonas y frutales</small></li>
+        <li><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-infantil" width="34" height="34"/></svg><b>Zona infantil</b><small>en el jardín</small></li>
+        <li><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-coche" width="34" height="34"/></svg><b>Aparcamiento</b><small>en la misma casa</small></li>
+        <li><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-lavadora" width="34" height="34"/></svg><b>Lavadora común</b><small>para los tres apartamentos</small></li>
+      </ul>
+      <div class="casa__fotos galeria" role="group" aria-label="La casa por fuera">
+        <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="panera" style="--a:1.600"><picture data-foto="panera"><source type="image/webp" srcset="img/fotos/panera-480.webp 480w, img/fotos/panera-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/panera-480.jpg" srcset="img/fotos/panera-480.jpg 480w, img/fotos/panera-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="500" alt="La panera vista desde el porche: de madera, con su corredor, sobre pegollos de piedra, con la escalera de piedra y el patio enlosado de pizarra" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="puerta" style="--a:1.501"><picture data-foto="puerta"><source type="image/webp" srcset="img/fotos/puerta-480.webp 480w, img/fotos/puerta-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/puerta-480.jpg" srcset="img/fotos/puerta-480.jpg 480w, img/fotos/puerta-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="La puerta de la casa: dos hojas de castaño oscuro en el muro de lajas, entre dos faroles, con una escalera de madera con macetas y una ventana con flores a la derecha" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="jardin" style="--a:1.571"><picture data-foto="jardin"><source type="image/webp" srcset="img/fotos/jardin-567.webp 567w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/jardin-567.jpg" srcset="img/fotos/jardin-567.jpg 567w" sizes="(max-width: 699px) 70vw, 30vw" width="567" height="361" alt="El jardín común: césped con un caminito de lajas, dos tumbonas de madera y una mesa baja delante de la casa de piedra, con el valle verde detrás" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+        <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="frutales" style="--a:1.778"><picture data-foto="frutales"><source type="image/webp" srcset="img/fotos/frutales-480.webp 480w, img/fotos/frutales-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/frutales-480.jpg" srcset="img/fotos/frutales-480.jpg 480w, img/fotos/frutales-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="450" alt="El prado de los frutales: manzanos, dos sillas de madera en la hierba, un árbol con el tronco forrado de punto de colores y el valle al fondo" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="esquina" style="--a:1.571"><picture data-foto="esquina"><source type="image/webp" srcset="img/fotos/esquina-567.webp 567w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/esquina-567.jpg" srcset="img/fotos/esquina-567.jpg 567w" sizes="(max-width: 699px) 70vw, 30vw" width="567" height="361" alt="La casa en un día de sol: el tejado de losa sobre la piedra, el patio enlosado, la portilla de madera y el muro con geranios rojos" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+      </div>
+    </div>
+  </section>
+  <section class="aptos" id="apartamentos" aria-labelledby="t-aptos">
+    <div class="env">
+      <h2 class="sec-tit" id="t-aptos">Tres apartamentos con el nombre de lo que fueron</h2>
+      <p class="sec-sub">Cada parte de la finca tenía su oficio: la era, el pajar y el prado. Hoy son dos estudios para dos personas y un apartamento con habitación aparte.</p>
+      <div class="aptos__cuerpo">
+        <nav class="aptos__indice" aria-label="Los tres apartamentos">
+          <ol>
+            <li><a href="#apto-era" data-apto="era"><b>La Era</b><small>45 m² · 2 plazas</small></a></li>
+            <li><a href="#apto-parreiro" data-apto="parreiro"><b>El Parreiro</b><small>45 m² · 2 plazas</small></a></li>
+            <li><a href="#apto-pradin" data-apto="pradin"><b>El Pradín</b><small>70 m² · hasta 3 plazas</small></a></li>
+          </ol>
+        </nav>
+        <div class="aptos__fichas">
+        <article class="apto apto--era" id="apto-era" aria-labelledby="t-era">
+          <header class="apto__cab">
+            <h3 class="apto__nombre" id="t-era">La Era</h3>
+            <p class="apto__origen">La era donde se majaba el trigo.</p>
+            <p class="apto__tipo">Estudio abuhardillado</p>
+          </header>
+          <dl class="apto__cifras">
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-superficie" width="30" height="30"/></svg><dt>Superficie</dt><dd><span class="gorda">45</span><span class="ud">m²</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-personas" width="30" height="30"/></svg><dt>Plazas</dt><dd><span class="gorda">2</span><span class="ud">personas</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-cama" width="30" height="30"/></svg><dt>Cama</dt><dd><span class="gorda">180</span><span class="ud">cm, una cama</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-banera" width="30" height="30"/></svg><dt>Baño</dt><dd><span class="gorda gorda--txt">patas</span><span class="ud">bañera clásica de patas</span></dd></div>
+          </dl>
+          <p class="apto__rasgo">Techo abuhardillado con dos velux: se ve el cielo desde la cama. La piedra de las paredes y las vigas de castaño son las de la casa.</p>
+          <div class="galeria" role="group" aria-label="Fotos de La Era">
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="era-cama" style="--a:1.600"><picture data-foto="era-cama"><source type="image/webp" srcset="img/fotos/era-cama-480.webp 480w, img/fotos/era-cama-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-cama-480.jpg" srcset="img/fotos/era-cama-480.jpg 480w, img/fotos/era-cama-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="500" alt="La Era: la cama de 180 con colcha verde y blanca bajo las vigas de castaño, un velux en el techo abuhardillado y una ventana pequeña con un asiento rojo" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="era-velux" style="--a:0.666"><picture data-foto="era-velux"><source type="image/webp" srcset="img/fotos/era-velux-400.webp 400w, img/fotos/era-velux-533.webp 533w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-velux-400.jpg" srcset="img/fotos/era-velux-400.jpg 400w, img/fotos/era-velux-533.jpg 533w" sizes="(max-width: 699px) 70vw, 30vw" width="533" height="800" alt="La Era: el rincón de lectura bajo un velux, con un sillón de mimbre, las vigas del techo y la televisión sobre un mueble de madera" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="era-banera" style="--a:0.750"><picture data-foto="era-banera"><source type="image/webp" srcset="img/fotos/era-banera-425.webp 425w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-banera-425.jpg" srcset="img/fotos/era-banera-425.jpg 425w" sizes="(max-width: 699px) 70vw, 30vw" width="425" height="567" alt="La Era: la bañera de patas, gris por fuera, junto a una pared de lajas de piedra y bajo una viga de castaño" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="era-cocina" style="--a:1.501"><picture data-foto="era-cocina"><source type="image/webp" srcset="img/fotos/era-cocina-480.webp 480w, img/fotos/era-cocina-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-cocina-480.jpg" srcset="img/fotos/era-cocina-480.jpg 480w, img/fotos/era-cocina-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="La Era: la cocina de madera bajo las vigas, con microondas y una mesa plegable con dos taburetes" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="era-estudio" style="--a:1.575"><picture data-foto="era-estudio"><source type="image/webp" srcset="img/fotos/era-estudio-480.webp 480w, img/fotos/era-estudio-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-estudio-480.jpg" srcset="img/fotos/era-estudio-480.jpg 480w, img/fotos/era-estudio-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="508" alt="La Era: el estudio, con la cocina al fondo bajo un velux, una mesa alta, un sillón de mimbre y la televisión" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="era-arcon" style="--a:1.575"><picture data-foto="era-arcon"><source type="image/webp" srcset="img/fotos/era-arcon-480.webp 480w, img/fotos/era-arcon-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/era-arcon-480.jpg" srcset="img/fotos/era-arcon-480.jpg 480w, img/fotos/era-arcon-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="508" alt="La Era: la cama con manta naranja y un arcón a los pies, bajo las vigas, con la puerta y el baño al fondo" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+          </div>
+          <p class="apto__acc"><a class="btn btn--marca" href="#reservar" data-reservar="era">Ver fechas<span class="vh"> de La Era</span></a><a class="btn btn--linea" href="https://apartamentossierra.com/apartamentos/la-era/" target="_blank" rel="noopener">Reservar de verdad<span class="vh"> La Era en su web (se abre en otra pestaña)</span><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-fuera" width="18" height="18"/></svg></a></p>
+        </article>
+        <article class="apto apto--parreiro" id="apto-parreiro" aria-labelledby="t-parreiro">
+          <header class="apto__cab">
+            <h3 class="apto__nombre" id="t-parreiro">El Parreiro</h3>
+            <p class="apto__origen">Parreiro es pajar en asturiano: allí se guardaba la hierba para el invierno.</p>
+            <p class="apto__tipo">Estudio</p>
+          </header>
+          <dl class="apto__cifras">
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-superficie" width="30" height="30"/></svg><dt>Superficie</dt><dd><span class="gorda">45</span><span class="ud">m²</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-personas" width="30" height="30"/></svg><dt>Plazas</dt><dd><span class="gorda">2</span><span class="ud">personas</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-cama" width="30" height="30"/></svg><dt>Cama</dt><dd><span class="gorda">135</span><span class="ud">cm, una cama</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-ducha" width="30" height="30"/></svg><dt>Baño</dt><dd><span class="gorda gorda--txt">ducha</span><span class="ud">baño con ducha</span></dd></div>
+          </dl>
+          <p class="apto__rasgo">Vigas de castaño originales. Fuera viven tres avellanos que dan sombra al jardín común.</p>
+          <div class="galeria" role="group" aria-label="Fotos de El Parreiro">
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="parreiro-cama" style="--a:1.501"><picture data-foto="parreiro-cama"><source type="image/webp" srcset="img/fotos/parreiro-cama-480.webp 480w, img/fotos/parreiro-cama-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-cama-480.jpg" srcset="img/fotos/parreiro-cama-480.jpg 480w, img/fotos/parreiro-cama-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="El Parreiro: la cama de 135 con cabecero de forja, dos sillones, una mesita y la cocina al fondo junto a la ventana" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="parreiro-bano" style="--a:0.666"><picture data-foto="parreiro-bano"><source type="image/webp" srcset="img/fotos/parreiro-bano-400.webp 400w, img/fotos/parreiro-bano-533.webp 533w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-bano-400.jpg" srcset="img/fotos/parreiro-bano-400.jpg 400w, img/fotos/parreiro-bano-533.jpg 533w" sizes="(max-width: 699px) 70vw, 30vw" width="533" height="800" alt="El Parreiro: el baño con ducha de plato, azulejo oscuro y blanco, toallero y un lavabo sobre encimera de madera" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="parreiro-sala" style="--a:1.501"><picture data-foto="parreiro-sala"><source type="image/webp" srcset="img/fotos/parreiro-sala-480.webp 480w, img/fotos/parreiro-sala-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-sala-480.jpg" srcset="img/fotos/parreiro-sala-480.jpg 480w, img/fotos/parreiro-sala-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="El Parreiro: el rincón de estar con dos sillones estampados, una mesita y un aparador de madera ante una pared naranja" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="parreiro-ventana" style="--a:1.566"><picture data-foto="parreiro-ventana"><source type="image/webp" srcset="img/fotos/parreiro-ventana-480.webp 480w, img/fotos/parreiro-ventana-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-ventana-480.jpg" srcset="img/fotos/parreiro-ventana-480.jpg 480w, img/fotos/parreiro-ventana-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="511" alt="El Parreiro: la ventana abierta al jardín verde, entre dos sillones, con la cocina de madera a la derecha" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="parreiro-forja" style="--a:1.778"><picture data-foto="parreiro-forja"><source type="image/webp" srcset="img/fotos/parreiro-forja-480.webp 480w, img/fotos/parreiro-forja-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-forja-480.jpg" srcset="img/fotos/parreiro-forja-480.jpg 480w, img/fotos/parreiro-forja-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="450" alt="El Parreiro: la cama de 135 con cabecero de forja y una manta de punto, una mesa de madera y cuadros pequeños" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="parreiro-aparador" style="--a:1.584"><picture data-foto="parreiro-aparador"><source type="image/webp" srcset="img/fotos/parreiro-aparador-480.webp 480w, img/fotos/parreiro-aparador-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/parreiro-aparador-480.jpg" srcset="img/fotos/parreiro-aparador-480.jpg 480w, img/fotos/parreiro-aparador-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="505" alt="El Parreiro: la cama y, enfrente, el aparador de madera con la televisión, la pared naranja y un sillón" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+          </div>
+          <p class="apto__acc"><a class="btn btn--marca" href="#reservar" data-reservar="parreiro">Ver fechas<span class="vh"> de El Parreiro</span></a><a class="btn btn--linea" href="https://apartamentossierra.com/apartamentos/el-parreiro/" target="_blank" rel="noopener">Reservar de verdad<span class="vh"> El Parreiro en su web (se abre en otra pestaña)</span><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-fuera" width="18" height="18"/></svg></a></p>
+        </article>
+        <article class="apto apto--pradin" id="apto-pradin" aria-labelledby="t-pradin">
+          <header class="apto__cab">
+            <h3 class="apto__nombre" id="t-pradin">El Pradín</h3>
+            <p class="apto__origen">Se llama como la finca de al lado, la que se ve desde la ventana.</p>
+            <p class="apto__tipo">Apartamento con habitación aparte</p>
+          </header>
+          <dl class="apto__cifras">
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-superficie" width="30" height="30"/></svg><dt>Superficie</dt><dd><span class="gorda">70</span><span class="ud">m²</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-personas" width="30" height="30"/></svg><dt>Plazas</dt><dd><span class="gorda">3</span><span class="ud">como mucho <em class="hueco-txt">(por confirmar)</em></span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-cama" width="30" height="30"/></svg><dt>Cama</dt><dd><span class="gorda">2 × 90</span><span class="ud">cm, se pueden unir; y sofá cama</span></dd></div>
+            <div><svg class="ico" width="30" height="30" aria-hidden="true" focusable="false"><use href="#i-banera" width="30" height="30"/></svg><dt>Baño</dt><dd><span class="gorda gorda--txt">bañera</span><span class="ud">con bañera, dentro de la habitación</span></dd></div>
+          </dl>
+          <p class="apto__rasgo">Habitación independiente y vistas al prado, a los castaños y al valle de Naviego. Al lado, una zona de frutales.</p>
+          <div class="galeria" role="group" aria-label="Fotos de El Pradín">
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="pradin-habitacion" style="--a:1.501"><picture data-foto="pradin-habitacion"><source type="image/webp" srcset="img/fotos/pradin-habitacion-480.webp 480w, img/fotos/pradin-habitacion-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-habitacion-480.jpg" srcset="img/fotos/pradin-habitacion-480.jpg 480w, img/fotos/pradin-habitacion-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="El Pradín: la habitación con dos camas de 90 juntas, una pared de lajas de piedra con ventana y una lámpara de cristal" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="pradin-ventana" style="--a:0.693"><picture data-foto="pradin-ventana"><source type="image/webp" srcset="img/fotos/pradin-ventana-400.webp 400w, img/fotos/pradin-ventana-554.webp 554w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-ventana-400.jpg" srcset="img/fotos/pradin-ventana-400.jpg 400w, img/fotos/pradin-ventana-554.jpg 554w" sizes="(max-width: 699px) 70vw, 30vw" width="554" height="800" alt="El Pradín: una ventana de madera abierta en el muro de piedra, con geranios rojos, y una mesita con una revista" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="pradin-sala" style="--a:1.501"><picture data-foto="pradin-sala"><source type="image/webp" srcset="img/fotos/pradin-sala-480.webp 480w, img/fotos/pradin-sala-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-sala-480.jpg" srcset="img/fotos/pradin-sala-480.jpg 480w, img/fotos/pradin-sala-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="533" alt="El Pradín: la sala con la cocina de madera a la izquierda, un sofá, una alfombra roja redonda y una pared de piedra con ventana" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+            <div class="galeria__fila"><button class="galeria__foto" type="button" data-visor="pradin-cocina" style="--a:1.569"><picture data-foto="pradin-cocina"><source type="image/webp" srcset="img/fotos/pradin-cocina-480.webp 480w, img/fotos/pradin-cocina-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-cocina-480.jpg" srcset="img/fotos/pradin-cocina-480.jpg 480w, img/fotos/pradin-cocina-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="510" alt="El Pradín: la cocina de madera con microondas y campana, y el sofá con una manta junto a la pared de piedra" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="pradin-bano" style="--a:1.717"><picture data-foto="pradin-bano"><source type="image/webp" srcset="img/fotos/pradin-bano-480.webp 480w, img/fotos/pradin-bano-800.webp 800w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-bano-480.jpg" srcset="img/fotos/pradin-bano-480.jpg 480w, img/fotos/pradin-bano-800.jpg 800w" sizes="(max-width: 699px) 70vw, 30vw" width="800" height="466" alt="El Pradín: el lavabo blanco sobre encimera de madera con un espejo grande, toallero y secador" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button><button class="galeria__foto" type="button" data-visor="pradin-camas" style="--a:1.566"><picture data-foto="pradin-camas"><source type="image/webp" srcset="img/fotos/pradin-camas-567.webp 567w" sizes="(max-width: 699px) 70vw, 30vw"><img src="img/fotos/pradin-camas-567.jpg" srcset="img/fotos/pradin-camas-567.jpg 567w" sizes="(max-width: 699px) 70vw, 30vw" width="567" height="362" alt="El Pradín: las dos camas juntas con colcha gris, dos mesillas, un radiador y la ventana con geranios en la pared de piedra" loading="lazy" decoding="async"></picture><span class="vh">Ampliar</span></button></div>
+          </div>
+          <p class="apto__acc"><a class="btn btn--marca" href="#reservar" data-reservar="pradin">Ver fechas<span class="vh"> de El Pradín</span></a><a class="btn btn--linea" href="https://apartamentossierra.com/apartamentos/el-pradin/" target="_blank" rel="noopener">Reservar de verdad<span class="vh"> El Pradín en su web (se abre en otra pestaña)</span><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-fuera" width="18" height="18"/></svg></a></p>
+        </article>
+        </div>
+      </div>
+      <div class="vistazo" id="vistazo">
+        <h3 class="sub-tit">Los tres, de un vistazo</h3>
+        <div class="tabla-caja" role="group" aria-label="Tabla comparativa de los tres apartamentos">
+          <table class="tabla">
+            <caption class="vh">Los tres apartamentos comparados</caption>
+            <thead><tr><th scope="col"><span class="vh">Dato</span></th><th scope="col">La Era</th><th scope="col">El Parreiro</th><th scope="col">El Pradín</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Tipo</th><td>Estudio abuhardillado</td><td>Estudio</td><td>Apartamento con habitación aparte</td></tr>
+              <tr><th scope="row">Superficie</th><td class="cifra">45 m²</td><td class="cifra">45 m²</td><td class="cifra">70 m²</td></tr>
+              <tr><th scope="row">Plazas</th><td class="cifra">2</td><td class="cifra">2</td><td class="cifra">Hasta 3 (por confirmar)</td></tr>
+              <tr><th scope="row">Camas</th><td>1 cama de 180 cm</td><td>1 cama de 135 cm</td><td>2 camas de 90 cm (se pueden unir) y sofá cama de 135 cm</td></tr>
+              <tr><th scope="row">Baño</th><td>Bañera de patas</td><td>Ducha</td><td>Con bañera, dentro de la habitación</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="comun">
+        <h3 class="sub-tit">En los tres</h3>
+        <ul class="comun__lista">
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-cocina" width="36" height="36"/></svg><b>Cocina completa</b><small>microondas, nevera, congelador, vajilla, cubertería y utensilios</small></li>
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-calefaccion" width="36" height="36"/></svg><b>Calefacción central</b><small>en los tres</small></li>
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-wifi" width="36" height="36"/></svg><b>Wifi</b><small>en los tres</small></li>
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-tele" width="36" height="36"/></svg><b>Televisión</b><small>en los tres</small></li>
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-ropero" width="36" height="36"/></svg><b>Ropero</b><small>para colgar y guardar</small></li>
+          <li><svg class="ico" width="36" height="36" aria-hidden="true" focusable="false"><use href="#i-aseo" width="36" height="36"/></svg><b>Toallas y aseo</b><small>toallas, secador y productos de aseo</small></li>
+        </ul>
+        <p class="fino">Lo de fuera es común: jardín, zona infantil, aparcamiento y lavadora. Las fotos son las de su web; las de dentro llevan un retoque suave y común de color.</p>
+      </div>
+    </div>
+  </section>
+  <section class="alrededor" id="alrededor" aria-labelledby="t-alrededor">
+    <div class="env">
+      <h2 class="sec-tit" id="t-alrededor">Si sales ahora</h2>
+      <p class="sec-sub">A qué hora llegas a cada sitio saliendo de la puerta de casa, y cuánta luz te queda allí. Mueve la hora de salida.</p>
+      <div class="salir" data-modulo="salir">
+        <div class="tabla-caja salir__tabla" role="group" aria-label="Tabla: a cuánto queda cada sitio">
+          <table class="tabla">
+            <caption class="vh">Minutos y kilómetros en coche desde la casa</caption>
+            <thead><tr><th scope="col">Sitio</th><th scope="col">En coche</th><th scope="col">Distancia</th><th scope="col">Por</th><th scope="col"><span class="vh">Ruta</span></th></tr></thead>
+            <tbody>
+              <tr data-sitio="cangas"><th scope="row">Cangas del Narcea<small>La villa: tiendas, médico, gasolinera</small></th><td class="cifra">18 min</td><td class="cifra">14,7 km</td><td>AS-213</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.17744,-6.54998&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Cangas del Narcea en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="corias"><th scope="row">Monasterio de Corias<small>Monasterio de San Juan Bautista, hoy Parador</small></th><td class="cifra">20 min</td><td class="cifra">17 km</td><td>AS-213, AS-15</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.19466,-6.54352&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Monasterio de Corias en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="parque"><th scope="row">Parque Natural de las Fuentes del Narcea<small>La Casa del Parque, en Corias</small></th><td class="cifra">20 min</td><td class="cifra">17,1 km</td><td>AS-213, AS-15</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.19569,-6.5429&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Parque Natural de las Fuentes del Narcea en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="leitariegos"><th scope="row">Puerto de Leitariegos<small>El puerto y su estación de esquí</small></th><td class="cifra">24 min</td><td class="cifra">20,5 km</td><td>AS-213</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=42.99897,-6.41854&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Puerto de Leitariegos en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="magdalena"><th scope="row">Ermita de la Magdalena<small>En Trasmonte de Arriba, en monte abierto</small></th><td class="cifra">35 min</td><td class="cifra">10,1 km</td><td>Pistas y caminos del concejo</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.04944,-6.55461&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Ermita de la Magdalena en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="villablino"><th scope="row">Villablino<small>Villa de Laciana, ya en León</small></th><td class="cifra">43 min</td><td class="cifra">36 km</td><td>AS-213, LE-497, CL-626</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=42.93887,-6.31834&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Villablino en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="muniellos"><th scope="row">Reserva de Muniellos<small>Centro de recepción, en Tablizas: la entrada</small></th><td class="cifra">47 min</td><td class="cifra">39 km</td><td>AS-213, AS-15, AS-348</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.03563,-6.68168&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Reserva de Muniellos en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="degana"><th scope="row">Degaña<small>Pueblo, cabeza del concejo vecino</small></th><td class="cifra">52 min</td><td class="cifra">50 km</td><td>AS-213, AS-15</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=42.94065,-6.57125&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Degaña en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="aeropuerto"><th scope="row">Aeropuerto de Asturias<small>Aeropuerto</small></th><td class="cifra">1 h 36 min</td><td class="cifra">97 km</td><td>AS-213, AS-15, AS-215</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.5616,-6.03307&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Aeropuerto de Asturias en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+              <tr data-sitio="oviedo"><th scope="row">Oviedo<small>Ciudad</small></th><td class="cifra">1 h 37 min</td><td class="cifra">105 km</td><td>AS-213, AS-15, AS-215</td><td><a href="https://www.google.com/maps/dir/?api=1&origin=43.068783,-6.547027&destination=43.36186,-5.84836&travelmode=driving" target="_blank" rel="noopener">Ruta<span class="vh"> a Oviedo en Google Maps (se abre en otra pestaña)</span></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fino">Rutas de OSRM sobre OpenStreetMap, calculadas el 1 de diciembre de 2026 desde la casa: tiempos sin tráfico ni paradas, orientativos (en carreteras de montaña, cuenta con algo más). La puesta de sol de cada sitio es la astronómica, calculada para sus coordenadas, sin contar los montes.</p>
+    </div>
+  </section>
+  <section class="opiniones" id="opiniones" aria-labelledby="t-opiniones">
+    <div class="env opiniones__in">
+      <h2 class="sec-tit" id="t-opiniones">Lo que dicen</h2>
+      <blockquote class="opiniones__grande"><p>«Quisiera morirme despacio, para volver muchos años a PALACIO.»</p><footer>Pili y Sebas</footer></blockquote>
+      <div class="opiniones__resto">
+        <blockquote class="opinion"><p>«Las personas no solo son de dónde nacen, sino también, y sobre todo, de dónde se sienten como en casa.»</p><footer>Gema y Manu<span>, Tarifa</span></footer></blockquote>
+        <blockquote class="opinion"><p>«Sus orquídeas frescas con el rocío de cada mañana, sus gatos zalameros buscando tu regazo, una bicicleta amarilla, un manzano repleto de baladas...»</p><footer>Enrique y Amparo<span>, Ciudad</span></footer></blockquote>
+        <blockquote class="opinion"><p>«Ha sido la 3ª vez y no será la última. ¡Volveremos pronto!»</p><footer>Juan, Ana, Carmen y Laura</footer></blockquote>
+        <blockquote class="opinion"><p>«Gracias por tu atención, por endulzarnos las mañanas…»</p><footer>Julio y Begoña<span>, Badajoz</span></footer></blockquote>
+      </div>
+      <p class="fino">Frases de las cartas que sus huéspedes le escriben a Ángela, tal como las publica su web, con su firma.</p>
+    </div>
+  </section>
+  <section class="reservar" id="reservar" aria-labelledby="t-reservar">
+    <div class="env">
+      <h2 class="sec-tit" id="t-reservar">Ver fechas</h2>
+      <p class="demo" role="note"><svg class="ico" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-info" width="22" height="22"/></svg><span><b>Demostración:</b> así funcionaría su motor de reservas; no envía nada. Los días ocupados y los precios son de ejemplo.</span></p>
+      <div class="sim" data-modulo="reserva">
+        <div class="sim__respaldo">
+          <p>Para reservar, cada apartamento tiene su ficha en la web de la casa, y Ángela atiende por teléfono, WhatsApp y correo.</p>
+          <ul class="sim__fichas">
+            <li><a href="https://apartamentossierra.com/apartamentos/la-era/" target="_blank" rel="noopener">Reservar La Era de verdad<span class="vh"> (se abre en otra pestaña)</span></a></li>
+            <li><a href="https://apartamentossierra.com/apartamentos/el-parreiro/" target="_blank" rel="noopener">Reservar El Parreiro de verdad<span class="vh"> (se abre en otra pestaña)</span></a></li>
+            <li><a href="https://apartamentossierra.com/apartamentos/el-pradin/" target="_blank" rel="noopener">Reservar El Pradín de verdad<span class="vh"> (se abre en otra pestaña)</span></a></li>
+          </ul>
+          <p class="sim__otra"><a class="cifra" href="tel:+34671808260">671 80 82 60</a> · <a href="https://wa.me/34671808260?text=Hola%2C%20quer%C3%ADa%20preguntar%20por%20los%20apartamentos." target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a> · <a href="mailto:info@apartamentossierra.com">info@apartamentossierra.com</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="llegar-sec" id="llegar" aria-labelledby="t-llegar">
+    <div class="env llegar__in">
+      <div class="llegar__texto">
+        <h2 class="sec-tit" id="t-llegar">Cómo llegar</h2>
+        <p class="llegar__dir">Palacio de Naviego, 10<br>33818 Cangas del Narcea, Asturias</p>
+        <dl class="llegar">
+          <div class="llegar__ruta"><dt>Desde Oviedo</dt><dd><span class="gorda">1 h 37 min</span><span class="cifra llegar__km">105 km</span><p>Por la A-63, la N-634 y la AS-15 hasta Cangas del Narcea; allí, la AS-213 valle del Naviego arriba.</p></dd></div>
+          <div class="llegar__ruta"><dt>Desde León, por Villablino</dt><dd><span class="gorda">2 h 13 min</span><span class="cifra llegar__km">140 km</span><p>Un kilómetro después de Villablino, la LE-497 hacia Cangas del Narcea, por el Puerto de Leitariegos.</p></dd></div>
+          <div class="llegar__ruta"><dt>Desde Galicia, por A Fonsagrada</dt><dd><span class="gorda">1 h 43 min</span><span class="cifra llegar__km">106 km</span><p>Por el Puerto del Palo. Hay otra opción con más kilómetros y mejor carretera: la autovía que llega a Ponferrada.</p></dd></div>
+        </dl>
+        <p class="fino">Tiempos y kilómetros de OSRM hasta la casa, sin tráfico ni paradas.</p>
+      </div>
+      <div class="llegar__lado">
+        <div class="gps">
+          <p class="gps__tit">Coordenadas para el GPS</p>
+          <p class="gps__num cifra" id="gps-num">43.068783, -6.547027</p>
+          <button class="btn btn--linea btn--peq" type="button" id="gps-copiar" data-copiar="43.068783, -6.547027" hidden><svg class="ico" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-copiar" width="18" height="18"/></svg><span>Copiar</span></button>
+          <p class="fino">Las de la casa en el Catastro. Las de su web caen en la casa de al lado.</p>
+        </div>
+        <ul class="medios">
+          <li><svg class="ico" width="28" height="28" aria-hidden="true" focusable="false"><use href="#i-tel" width="28" height="28"/></svg><a class="cifra" href="tel:+34671808260">671 80 82 60</a><small>Teléfono</small></li>
+          <li><svg class="ico" width="28" height="28" aria-hidden="true" focusable="false"><use href="#i-whatsapp" width="28" height="28"/></svg><a href="https://wa.me/34671808260?text=Hola%2C%20quer%C3%ADa%20preguntar%20por%20los%20apartamentos." target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a><small>Al mismo número</small></li>
+          <li><svg class="ico" width="28" height="28" aria-hidden="true" focusable="false"><use href="#i-correo" width="28" height="28"/></svg><a href="mailto:info@apartamentossierra.com">info@apartamentossierra.com</a><small>Correo</small></li>
+        </ul>
+        <div class="mapa" id="mapa" data-q="43.068783,-6.547027 (Apartamentos Sierra, Palacio de Naviego)">
+          <button class="mapa__btn" type="button" id="mapa-btn"><svg class="ico" width="34" height="34" aria-hidden="true" focusable="false"><use href="#i-mapa" width="34" height="34"/></svg><b>Ver el mapa</b><small>Se carga Google Maps, que puede poner sus cookies.</small></button>
+        </div>
+        <figure class="llegar__senal"><picture data-foto="senal"><source type="image/webp" srcset="img/fotos/senal-480.webp 480w, img/fotos/senal-800.webp 800w" sizes="(max-width: 899px) 70vw, 22vw"><img src="img/fotos/senal-480.jpg" srcset="img/fotos/senal-480.jpg 480w, img/fotos/senal-800.jpg 800w" sizes="(max-width: 899px) 70vw, 22vw" width="800" height="600" alt="El cartel de madera de Apartamentos Sierra, con letras verdes, cubierto de nieve" loading="lazy" decoding="async"></picture><figcaption>El cartel de la casa, un día de nieve.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section class="anio" id="anio" aria-label="El sol en la casa a lo largo del año">
+    <div class="env">
+      <div class="sol-anio" id="sol-anio">
+        <h3 class="sub-tit">El sol en la casa, mes a mes</h3>
+        <div class="tabla-caja" role="group" aria-label="Tabla: horas de sol en la casa a lo largo del año">
+          <table class="tabla">
+            <caption class="vh">A qué hora sale el sol, cuándo asoma por encima del monte para la casa y cuándo se pone</caption>
+            <thead><tr><th scope="col">Día</th><th scope="col">Sale</th><th scope="col">Da en la casa</th><th scope="col">Horas de sol</th><th scope="col">Se pone</th></tr></thead>
+            <tbody>
+<tr><th scope="row">15 de enero</th><td class="cifra">8:56</td><td class="cifra">10:48 a 14:42</td><td class="cifra">3 h 54</td><td class="cifra">18:18</td></tr>
+<tr><th scope="row">15 de febrero</th><td class="cifra">8:26</td><td class="cifra">9:18 a 15:52</td><td class="cifra">6 h 34</td><td class="cifra">18:58</td></tr>
+<tr><th scope="row">15 de marzo</th><td class="cifra">7:40</td><td class="cifra">8:44 a 16:40</td><td class="cifra">7 h 56</td><td class="cifra">19:34</td></tr>
+<tr><th scope="row">15 de abril</th><td class="cifra">7:46</td><td class="cifra">9:14 a 18:24</td><td class="cifra">9 h 10</td><td class="cifra">21:10</td></tr>
+<tr><th scope="row">15 de mayo</th><td class="cifra">7:04</td><td class="cifra">8:50 a 19:48</td><td class="cifra">10 h 58</td><td class="cifra">21:44</td></tr>
+<tr><th scope="row">15 de junio</th><td class="cifra">6:48</td><td class="cifra">8:40 a 20:14</td><td class="cifra">11 h 34</td><td class="cifra">22:08</td></tr>
+<tr><th scope="row">15 de julio</th><td class="cifra">7:02</td><td class="cifra">8:52 a 20:12</td><td class="cifra">11 h 20</td><td class="cifra">22:04</td></tr>
+<tr><th scope="row">15 de agosto</th><td class="cifra">7:32</td><td class="cifra">9:08 a 19:00</td><td class="cifra">9 h 52</td><td class="cifra">21:30</td></tr>
+<tr><th scope="row">15 de septiembre</th><td class="cifra">8:06</td><td class="cifra">9:22 a 17:50</td><td class="cifra">8 h 28</td><td class="cifra">20:38</td></tr>
+<tr><th scope="row">15 de octubre</th><td class="cifra">8:40</td><td class="cifra">9:42 a 16:52</td><td class="cifra">7 h 10</td><td class="cifra">19:44</td></tr>
+<tr><th scope="row">15 de noviembre</th><td class="cifra">8:20</td><td class="cifra">9:26 a 14:38</td><td class="cifra">5 h 12</td><td class="cifra">18:04</td></tr>
+<tr><th scope="row">15 de diciembre</th><td class="cifra">8:52</td><td class="cifra">11:00 a 14:08</td><td class="cifra">3 h 08</td><td class="cifra">17:52</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fino">Calculado para la casa con el perfil del monte del IGN (MDT05/MDT25), sin contar árboles ni casas; horas de Madrid.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="pie" id="pie" data-franja-pie="noche" style="--ar-pie:1.5794;--pie-ancho:567px">
+  <div class="pie__escena" aria-hidden="true">
+    <div class="pie__cielo"></div>
+    <div class="pie__foto"><img class="pie__casa" src="img/portada/casa-567.webp" width="567" height="359" alt="" loading="lazy" decoding="async"><div class="pie__tinte" style="-webkit-mask-image:url(img/portada/casa-567.webp);mask-image:url(img/portada/casa-567.webp)"></div><img class="pie__luces" style="-webkit-mask-image:url(img/portada/casa-567.webp);mask-image:url(img/portada/casa-567.webp)" src="img/portada/luces-567.webp" width="567" height="359" alt="" loading="lazy" decoding="async"></div>
+  </div>
+  <div class="env pie__in">
+    <p class="pie__frase" id="pie-frase">La casa, de noche, con las ventanas encendidas.</p>
+    <div class="pie__cols">
+      <div>
+        <h2 class="pie__h">Dónde</h2>
+        <p>Palacio de Naviego, 10<br>33818 Cangas del Narcea, Asturias</p>
+        <p><a href="#llegar">Cómo llegar</a></p>
+      </div>
+      <div>
+        <h2 class="pie__h">Reservas</h2>
+        <p><a class="cifra" href="tel:+34671808260">671 80 82 60</a><br><a href="https://wa.me/34671808260" target="_blank" rel="noopener">WhatsApp<span class="vh"> (se abre en otra pestaña)</span></a><br><a href="mailto:info@apartamentossierra.com">info@apartamentossierra.com</a></p>
+      </div>
+      <div>
+        <h2 class="pie__h">La casa</h2>
+        <p><a href="#apartamentos">Los tres apartamentos</a><br><a href="#alrededor">Si sales ahora</a><br><a href="#reservar">Ver fechas</a></p>
+        <p class="pie__comer">Dónde comer: el restaurante de la familia en Cangas, <a href="https://restaurantecasadelrio.es/" target="_blank" rel="noopener">Casa del Río<span class="vh"> (se abre en otra pestaña)</span></a> <span class="hueco-txt">(relación por confirmar)</span>.</p>
+      </div>
+    </div>
+    <div class="pie__creditos">
+      <h2 class="pie__h">Fotos y datos</h2>
+      <p>Fotos: las de la web de la casa; las de dentro llevan un retoque de color común. La portada es una foto de día: el cielo, el color de la luz y las ventanas encendidas de la noche se calculan en tu navegador con el sol real de Naviego (fórmulas de la NOAA) y el perfil del monte del IGN (MDT05/MDT25, CC BY 4.0). La casa, situada sobre el Catastro. Rutas: OSRM sobre © colaboradores de OpenStreetMap (ODbL). Iconos: Phosphor (MIT). Letras: Big Shoulders Display y Rethink Sans (SIL OFL).</p>
+    </div>
+    <div class="pie__legal">
+      <nav aria-label="Legal"><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="cookies.html">Cookies</a><a href="accesibilidad.html">Accesibilidad</a><button type="button" id="abrir-cookies">Preferencias de cookies</button></nav>
+      <p>© <span id="anno">2026</span> Apartamentos Sierra · Registro de turismo: <span class="hueco-txt">por confirmar</span></p>
+      <p class="pie__versiones">Esta es una de las versiones de la propuesta · <a href="../">Ver las demás</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Sin cookies de análisis ni de publicidad: solo se guarda en tu navegador que has visto este aviso. El mapa es de Google y solo se carga si lo pides. <a href="cookies.html">Más información</a></p>
+  <div class="cookies__acc">
+    <button class="btn btn--marca" type="button" id="ck-si">Entendido</button>
+    <button class="btn btn--linea" type="button" id="ck-no">Solo lo necesario</button>
+  </div>
+</div>
+<dialog class="visor" id="visor" aria-label="Fotos">
+  <figure class="visor__fig"><img id="visor-img" alt=""><figcaption id="visor-pie"></figcaption></figure>
+  <button class="visor__btn visor__ant" type="button" data-visor-paso="-1" aria-label="Foto anterior"><svg class="ico" width="28" height="28" aria-hidden="true" focusable="false"><use href="#i-izquierda" width="28" height="28"/></svg></button>
+  <button class="visor__btn visor__sig" type="button" data-visor-paso="1" aria-label="Foto siguiente"><svg class="ico" width="28" height="28" aria-hidden="true" focusable="false"><use href="#i-derecha" width="28" height="28"/></svg></button>
+  <button class="visor__btn visor__cerrar" type="button" data-visor-cerrar aria-label="Cerrar"><svg class="ico" width="26" height="26" aria-hidden="true" focusable="false"><use href="#i-cerrar" width="26" height="26"/></svg></button>
+  <p class="visor__cuenta" id="visor-cuenta" aria-live="polite"></p>
+</dialog>
+<svg class="foco-hastial" id="foco-hastial" aria-hidden="true" focusable="false"><path class="foco-hastial__borde"/></svg>
+<!-- MANDO DE MAQUETA (no viaja al cliente): solo con ?revision -->
+<div class="mando" id="mando" role="group" aria-label="Dos versiones de la misma web" hidden>
+  <span class="mando__eti">Versión</span>
+  <button type="button" data-densidad="hora" aria-pressed="true">A esta hora</button>
+  <button type="button" data-densidad="sobria" aria-pressed="false">Sobria</button>
+</div>
+<!-- fin del MANDO DE MAQUETA -->
+<script type="application/json" id="datos-hora">{"casa":{"lat":43.068783,"lon":-6.547027,"horizonte":[7.1,6.9,6.6,6.3,5.9,5.6,5.9,6.2,6.5,6.8,7.1,7.3,7.6,7.8,8,8.3,8.5,8.7,8.9,9.2,9.4,9.6,9.8,10,10.3,10.5,10.8,11.2,11.4,11.6,11.6,11.8,11.9,12,12.2,12.2,12.3,12.4,12.6,12.7,12.8,12.9,13,13.1,13.3,13.7,13.9,14.1,14.4,14.9,15.3,15.6,15.7,16.1,16.2,16.1,15.9,15.9,16,16.2,16.4,16.6,16.8,16.8,16.9,17,17.2,17.3,17.3,17.5,17.4,17.5,17.6,17.8,17.9,18,18.1,18,17.9,17.8,17.5,17.3,17.1,16.9,16.7,16.5,16.3,16.1,16,15.7,15.4,15.1,14.8,14.7,14.3,14,13.7,13.4,12.9,12.6,12.3,12.1,11.7,11.3,10.9,10.7,10.6,10.5,10.5,10.6,10.5,10.3,9.9,9.5,9,8.6,8.2,7.7,6.8,6.5,7,7.4,7.8,8.2,8.7,9,9.4,9.8,10.5,11.3,11.6,12.1,12.6,13.1,13.5,13.9,14.2,14.5,14.7,15.1,15.1,15.3,15.5,15.7,15.9,16,16.1,16.3,16.4,16.5,16.7,17.1,17.6,18,18.4,18.7,18.7,18.6,18.4,18.3,18.1,18.3,18.4,18.4,18.3,18.2,18.1,18,17.8,17.7,17.6,17.6,17.5,17.3,17.2,17,16.9,16.9,17,17.4,17.9,18.3,19.1,19.5,20.1,20.4,20.7,21.1,21.6,22.1,22.4,22.8,23.5,23.8,23.9,23.9,24.1,24.3,24.4,24.6,24.7,24.8,25,25.3,25.5,25.7,26,26.1,26.2,26.2,26.2,26.4,26.6,26.7,26.7,26.7,26.9,27.1,27.1,27,27.1,27,27,27,27.1,27.1,27.3,27.4,27.6,27.8,27.9,28.2,28.5,28.8,28.9,29,29.1,29.2,29.1,28.9,28.8,28.9,29,29,29.1,29.1,29.1,29.4,29.5,29.5,29.3,29.2,29.2,29.2,29.1,29.1,29,28.8,28.5,28.2,27.8,27.2,27.1,26.9,26.6,26.3,25.9,25.6,25,24.5,24,23.4,22.7,21.9,21.1,20.2,19.6,19.3,19.2,19.2,19.2,19,18.6,18.4,18.2,18.1,18.2,18.3,18.4,18.3,18.2,17.9,17.7,17.4,17.1,16.8,16.5,16.3,15.9,15.4,14.7,13.9,13,12.2,12.3,12.3,12.4,12.4,12.5,12.5,12.6,12.7,12.8,13,13.1,13.2,13.2,13.3,13.4,13.6,13.6,13.6,13.6,13.6,13.6,13.6,13.6,13.7,13.6,13.5,13.5,13.5,13.4,13.3,13.1,12.8,12.7,12.4,12.2,11.9,11.5,11.1,10.8,10.4,10.1,9.7,9.3,8.9,8.4,8.2,8.2,8.3,8.4,8.2,8.1,8.2,8.2,8,7.7,7.4]},"camara":{"nota":"SUPUESTO (por comprobar con Ángela o en el sitio): la foto mira hacia el nordeste, desde el jardín (al suroeste de la casa) hacia el valle. Solo decide de qué lado entra la luz sobre la foto y dónde se dibuja el sol en el cielo; las horas del sol no dependen de esto.","rumbo":40,"campo":70},"horizonteFoto":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0251,0.312,0.312,0.3148,0.3148,0.3148,0.3175,0.3203,0.3203,0.3231,0.3259,0.3259,0.3315,0.3343,0.3398,0.3426,0.3482,0.351,0.3593,0.3649,0.3705,0.376,0.3816,0.3872,0.3872,0.3733,0.3538,0.3454,0.3538,0.3538,0.3538,0.3565,0.3621,0.3621,0.3649,0.3677,0.3677,0.3705,0.3733,0.376,0.3788,0.3788,0.3816,0.3844,0.3733,0.3733,0.3928,0.3928,0.39,0.3844,0.3844,0.3733,0.3733,0.3733,0.3677,0.3621,0.3538,0.351,0.3482,0.337,0.3315,0.3287,0.3175,0.3064,0.2368,0.2228,0.2173,0.2089,0.1922,0.1922,0.1894,0.1755,0.1643,0.156,0.1337,0.1226,0.0975,0.0836,0.0891,0.0669],"base":0.47}</script>
+<script type="application/json" id="datos-salir">{"casa":{"lat":43.068783,"lon":-6.547027},"sitios":[{"id":"magdalena","nombre":"Ermita de la Magdalena","tipo":"En Trasmonte de Arriba, en monte abierto","lat":43.04944,"lon":-6.55461,"km":10.09,"minutos":35,"carreteras":[]},{"id":"cangas","nombre":"Cangas del Narcea","tipo":"La villa: tiendas, médico, gasolinera","lat":43.17744,"lon":-6.54998,"km":14.71,"minutos":18,"carreteras":["AS-213"]},{"id":"corias","nombre":"Monasterio de Corias","tipo":"Monasterio de San Juan Bautista, hoy Parador","lat":43.19466,"lon":-6.54352,"km":17.04,"minutos":20,"carreteras":["AS-213","AS-15"]},{"id":"parque","nombre":"Parque Natural de las Fuentes del Narcea","tipo":"La Casa del Parque, en Corias","lat":43.19569,"lon":-6.5429,"km":17.13,"minutos":20,"carreteras":["AS-213","AS-15"]},{"id":"muniellos","nombre":"Reserva de Muniellos","tipo":"Centro de recepción, en Tablizas: la entrada","lat":43.03563,"lon":-6.68168,"km":38.81,"minutos":47,"carreteras":["AS-213","AS-15","AS-348"]},{"id":"leitariegos","nombre":"Puerto de Leitariegos","tipo":"El puerto y su estación de esquí","lat":42.99897,"lon":-6.41854,"km":20.53,"minutos":24,"carreteras":["AS-213"]},{"id":"degana","nombre":"Degaña","tipo":"Pueblo, cabeza del concejo vecino","lat":42.94065,"lon":-6.57125,"km":50.31,"minutos":52,"carreteras":["AS-213","AS-15"]},{"id":"villablino","nombre":"Villablino","tipo":"Villa de Laciana, ya en León","lat":42.93887,"lon":-6.31834,"km":35.96,"minutos":43,"carreteras":["AS-213","LE-497","CL-626"]},{"id":"oviedo","nombre":"Oviedo","tipo":"Ciudad","lat":43.36186,"lon":-5.84836,"km":104.95,"minutos":97,"carreteras":["AS-213","AS-15","AS-215","AS-216","N-634","A-63","N-630"]},{"id":"aeropuerto","nombre":"Aeropuerto de Asturias","tipo":"Aeropuerto","lat":43.5616,"lon":-6.03307,"km":97.44,"minutos":96,"carreteras":["AS-213","AS-15","AS-215","AS-216","N-634","AS-16","A-8","AI-82"]}]}</script>
+<script type="application/json" id="datos-reserva">{"contacto":{"tel":"+34671808260","telTxt":"671 80 82 60","correo":"info@apartamentossierra.com","whatsapp":"34671808260"},"simulador":{"nota":"SUPUESTOS DE LA DEMOSTRACIÓN: no constan precios, estancia mínima ni temporadas. Todo marcado «de ejemplo» en la página y en PENDIENTES.md.","precios":{"era":75,"parreiro":70,"pradin":90},"verano":{"meses":[7,8],"suplemento":10},"minimoNoches":2},"apartamentos":[{"id":"era","nombre":"La Era","plazas":2,"porConfirmar":false,"m2":45,"url":"https://apartamentossierra.com/apartamentos/la-era/"},{"id":"parreiro","nombre":"El Parreiro","plazas":2,"porConfirmar":false,"m2":45,"url":"https://apartamentossierra.com/apartamentos/el-parreiro/"},{"id":"pradin","nombre":"El Pradín","plazas":3,"porConfirmar":true,"m2":70,"url":"https://apartamentossierra.com/apartamentos/el-pradin/"}]}</script>
+<script type="application/json" id="datos-visor">{"casa":[{"n":"panera","w":800,"h":500,"anchos":[480,800],"alt":"La panera vista desde el porche: de madera, con su corredor, sobre pegollos de piedra, con la escalera de piedra y el patio enlosado de pizarra"},{"n":"puerta","w":800,"h":533,"anchos":[480,800],"alt":"La puerta de la casa: dos hojas de castaño oscuro en el muro de lajas, entre dos faroles, con una escalera de madera con macetas y una ventana con flores a la derecha"},{"n":"jardin","w":567,"h":361,"anchos":[567],"alt":"El jardín común: césped con un caminito de lajas, dos tumbonas de madera y una mesa baja delante de la casa de piedra, con el valle verde detrás"},{"n":"frutales","w":800,"h":450,"anchos":[480,800],"alt":"El prado de los frutales: manzanos, dos sillas de madera en la hierba, un árbol con el tronco forrado de punto de colores y el valle al fondo"},{"n":"esquina","w":567,"h":361,"anchos":[567],"alt":"La casa en un día de sol: el tejado de losa sobre la piedra, el patio enlosado, la portilla de madera y el muro con geranios rojos"}],"era":[{"n":"era-cama","w":800,"h":500,"anchos":[480,800],"alt":"La Era: la cama de 180 con colcha verde y blanca bajo las vigas de castaño, un velux en el techo abuhardillado y una ventana pequeña con un asiento rojo"},{"n":"era-velux","w":533,"h":800,"anchos":[400,533],"alt":"La Era: el rincón de lectura bajo un velux, con un sillón de mimbre, las vigas del techo y la televisión sobre un mueble de madera"},{"n":"era-banera","w":425,"h":567,"anchos":[425],"alt":"La Era: la bañera de patas, gris por fuera, junto a una pared de lajas de piedra y bajo una viga de castaño"},{"n":"era-cocina","w":800,"h":533,"anchos":[480,800],"alt":"La Era: la cocina de madera bajo las vigas, con microondas y una mesa plegable con dos taburetes"},{"n":"era-estudio","w":800,"h":508,"anchos":[480,800],"alt":"La Era: el estudio, con la cocina al fondo bajo un velux, una mesa alta, un sillón de mimbre y la televisión"},{"n":"era-arcon","w":800,"h":508,"anchos":[480,800],"alt":"La Era: la cama con manta naranja y un arcón a los pies, bajo las vigas, con la puerta y el baño al fondo"}],"parreiro":[{"n":"parreiro-cama","w":800,"h":533,"anchos":[480,800],"alt":"El Parreiro: la cama de 135 con cabecero de forja, dos sillones, una mesita y la cocina al fondo junto a la ventana"},{"n":"parreiro-bano","w":533,"h":800,"anchos":[400,533],"alt":"El Parreiro: el baño con ducha de plato, azulejo oscuro y blanco, toallero y un lavabo sobre encimera de madera"},{"n":"parreiro-sala","w":800,"h":533,"anchos":[480,800],"alt":"El Parreiro: el rincón de estar con dos sillones estampados, una mesita y un aparador de madera ante una pared naranja"},{"n":"parreiro-ventana","w":800,"h":511,"anchos":[480,800],"alt":"El Parreiro: la ventana abierta al jardín verde, entre dos sillones, con la cocina de madera a la derecha"},{"n":"parreiro-forja","w":800,"h":450,"anchos":[480,800],"alt":"El Parreiro: la cama de 135 con cabecero de forja y una manta de punto, una mesa de madera y cuadros pequeños"},{"n":"parreiro-aparador","w":800,"h":505,"anchos":[480,800],"alt":"El Parreiro: la cama y, enfrente, el aparador de madera con la televisión, la pared naranja y un sillón"}],"pradin":[{"n":"pradin-habitacion","w":800,"h":533,"anchos":[480,800],"alt":"El Pradín: la habitación con dos camas de 90 juntas, una pared de lajas de piedra con ventana y una lámpara de cristal"},{"n":"pradin-ventana","w":554,"h":800,"anchos":[400,554],"alt":"El Pradín: una ventana de madera abierta en el muro de piedra, con geranios rojos, y una mesita con una revista"},{"n":"pradin-sala","w":800,"h":533,"anchos":[480,800],"alt":"El Pradín: la sala con la cocina de madera a la izquierda, un sofá, una alfombra roja redonda y una pared de piedra con ventana"},{"n":"pradin-cocina","w":800,"h":510,"anchos":[480,800],"alt":"El Pradín: la cocina de madera con microondas y campana, y el sofá con una manta junto a la pared de piedra"},{"n":"pradin-bano","w":800,"h":466,"anchos":[480,800],"alt":"El Pradín: el lavabo blanco sobre encimera de madera con un espejo grande, toallero y secador"},{"n":"pradin-camas","w":567,"h":362,"anchos":[567],"alt":"El Pradín: las dos camas juntas con colcha gris, dos mesillas, un radiador y la ventana con geranios en la pared de piedra"}]}</script>
+<script src="js/hora.js?v=c4a5bed8" defer></script>
+<script src="js/salir.js?v=3177bf11" defer></script>
+<script src="js/reserva.js?v=184a59c5" defer></script>
+<script src="js/main.js?v=770976dd" defer></script>
+</body>
+</html>

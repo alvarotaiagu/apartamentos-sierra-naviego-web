@@ -1,0 +1,62 @@
+<!-- script bloqueante: clase «js», entrar siempre arriba, ¿de día o de noche en Naviego? (elige la foto de portada y la
+     precarga), la composición de la portada, el modo «Mundo» y el mando de maqueta. -->
+<script>
+(function (d, w) {
+  var h = d.documentElement;
+  h.classList.add('js');
+  w.Sierra = w.Sierra || {};
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+  if (!location.hash) w.scrollTo(0, 0);
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { q = { has: function () { return false; }, get: function () { return null; } }; }
+  // MANDO DE MAQUETA (no viaja al cliente): solo con ?revision
+  if (q.has('revision')) {
+    h.classList.add('revision');
+    if (q.get('densidad') === 'sobria') h.classList.add('densidad-sobria');
+  }
+  // fin del MANDO DE MAQUETA
+  var quieto = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (quieto) h.classList.add('quieto');
+  if (!h.classList.contains('densidad-sobria')) h.classList.add('con-mundo');
+  // el sol en Palacio de Naviego ahora (o a la ?fecha= y ?hora= de prueba, hora de Madrid): por debajo de −4°, de noche.
+  // Fórmula corta (la misma regla que usa el 3D con la de la NOAA: difieren en décimas de grado).
+  var ms = Date.now(), fq = q.get('fecha'), hq = q.get('hora');
+  var mf = fq && /^(\d{4})-(\d{2})-(\d{2})$/.exec(fq), mh = hq && /^(\d{1,2}):(\d{2})$/.exec(hq);
+  if (mf || mh) {
+    var hoy = new Date(ms + 3600000), a = mf ? +mf[1] : hoy.getUTCFullYear(), m = mf ? +mf[2] : hoy.getUTCMonth() + 1, dd = mf ? +mf[3] : hoy.getUTCDate();
+    var hh = mh ? +mh[1] : hoy.getUTCHours(), mi = mh ? +mh[2] : hoy.getUTCMinutes();
+    var ult = function (mes) { var x = new Date(Date.UTC(a, mes, 0)); return x.getUTCDate() - x.getUTCDay(); };   // último domingo
+    var verano = (m > 3 && m < 10) || (m === 3 && dd >= ult(3)) || (m === 10 && dd < ult(10));
+    ms = Date.UTC(a, m - 1, dd, hh, mi) - (verano ? 2 : 1) * 3600000;
+  }
+  var R = Math.PI / 180, n = ms / 864e5 - 10957.5, g = (357.529 + 0.98560028 * n) * R, L = (280.459 + 0.98564736 * n + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R;
+  var ep = (23.439 - 3.6e-7 * n) * R, ra = Math.atan2(Math.cos(ep) * Math.sin(L), Math.cos(L)), de = Math.asin(Math.sin(ep) * Math.sin(L));
+  var lst = ((18.697374558 + 24.06570982441908 * n) % 24) * 15 - 6.547, ha = lst * R - ra, la = 43.0688 * R;
+  var alt = Math.asin(Math.sin(la) * Math.sin(de) + Math.cos(la) * Math.cos(de) * Math.cos(ha)) / R;
+  var noche = alt < -4;
+  h.classList.add(noche ? 'es-noche' : 'es-dia');
+  w.Sierra.solPortada = alt;
+  // la foto elegida: su composición (al lado, apilada o a pantalla completa) y su precarga, que no espera al CSS
+  var F = /*FOTOS-PORTADA*/{};
+  var f = F[noche ? 'noche' : 'dia'];
+  if (f) {
+    h.classList.add('comp-' + f.comp);
+    var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp';
+    l.setAttribute('imagesrcset', f.srcset); l.setAttribute('imagesizes', f.sizes); l.setAttribute('fetchpriority', 'high');
+    d.head.appendChild(l);
+  }
+})(document, window);
+</script>
+<link rel="preload" href="fuentes/spline-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fuentes.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/mundo.css">
+<link rel="stylesheet" href="css/web.css">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E1518">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">

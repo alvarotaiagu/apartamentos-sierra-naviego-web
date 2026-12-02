@@ -1,0 +1,664 @@
+[
+ {
+  "nombre": "portada",
+  "fichero": "at-sierra-exteriores-3.jpg",
+  "anchos": [
+   567,
+   1280,
+   1920
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "La casa de día, desde el jardín: el muro de lajas de pizarra, el tejado de losa con su velux, la puerta entre dos faroles, las sillas de madera en el patio enlosado y, detrás, el monte verde del valle",
+  "fuente": "su web: at-sierra-exteriores-3.jpg",
+  "ancho": 567,
+  "alto": 359,
+  "servidos": [
+   567
+  ],
+  "nitidez": 1.23,
+  "ficheros": [
+   "portada-567.webp",
+   "portada-567.jpg"
+  ]
+ },
+ {
+  "nombre": "noche",
+  "fichero": "966416_625169030881210_1009555922_o-e1615478374211.jpg",
+  "anchos": [
+   640,
+   960,
+   1200
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "La casa de noche, vista desde arriba: la fachada de piedra con la puerta de madera entre dos faroles encendidos, las ventanas iluminadas, el jardín y los árboles alrededor",
+  "fuente": "su web: 966416_625169030881210_1009555922_o-e1615478374211.jpg",
+  "ancho": 1200,
+  "alto": 552,
+  "servidos": [
+   640,
+   960,
+   1200
+  ],
+  "nitidez": 0.82,
+  "ficheros": [
+   "noche-640.webp",
+   "noche-640.jpg",
+   "noche-960.webp",
+   "noche-960.jpg",
+   "noche-1200.webp",
+   "noche-1200.jpg"
+  ]
+ },
+ {
+  "nombre": "jardin",
+  "fichero": "at-sierra-exteriores-10.jpg",
+  "anchos": [
+   567
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "El jardín común: césped con un caminito de lajas, dos tumbonas de madera y una mesa baja delante de la casa de piedra, con el valle verde detrás",
+  "fuente": "su web: at-sierra-exteriores-10.jpg",
+  "ancho": 567,
+  "alto": 361,
+  "servidos": [
+   567
+  ],
+  "nitidez": 0.81,
+  "ficheros": [
+   "jardin-567.webp",
+   "jardin-567.jpg"
+  ]
+ },
+ {
+  "nombre": "puerta",
+  "fichero": "entorno-sierra.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "La puerta de la casa: dos hojas de castaño oscuro en el muro de lajas, entre dos faroles, con una escalera de madera con macetas y una ventana con flores a la derecha",
+  "fuente": "su web: entorno-sierra.jpg",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 1.04,
+  "ficheros": [
+   "puerta-480.webp",
+   "puerta-480.jpg",
+   "puerta-800.webp",
+   "puerta-800.jpg"
+  ]
+ },
+ {
+  "nombre": "panera",
+  "fichero": "Panera-de-Casa-Sierra.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "La panera vista desde el porche: de madera, con su corredor, sobre pegollos de piedra, con la escalera de piedra y el patio enlosado de pizarra",
+  "fuente": "su web: Panera-de-Casa-Sierra.jpg",
+  "ancho": 800,
+  "alto": 500,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.71,
+  "ficheros": [
+   "panera-480.webp",
+   "panera-480.jpg",
+   "panera-800.webp",
+   "panera-800.jpg"
+  ]
+ },
+ {
+  "nombre": "frutales",
+  "fichero": "entorno-de-los-apartamentos-sierra-en-asturias.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "El prado de los frutales: manzanos, dos sillas de madera en la hierba, un árbol con el tronco forrado de punto de colores y el valle al fondo",
+  "fuente": "su web: entorno-de-los-apartamentos-sierra-en-asturias.jpg",
+  "ancho": 800,
+  "alto": 450,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 1.4,
+  "ficheros": [
+   "frutales-480.webp",
+   "frutales-480.jpg",
+   "frutales-800.webp",
+   "frutales-800.jpg"
+  ]
+ },
+ {
+  "nombre": "esquina",
+  "fichero": "at-sierra-exteriores-1.jpg",
+  "anchos": [
+   567
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "La casa en un día de sol: el tejado de losa sobre la piedra, el patio enlosado, la portilla de madera y el muro con geranios rojos",
+  "fuente": "su web: at-sierra-exteriores-1.jpg",
+  "ancho": 567,
+  "alto": 361,
+  "servidos": [
+   567
+  ],
+  "nitidez": 1.29,
+  "ficheros": [
+   "esquina-567.webp",
+   "esquina-567.jpg"
+  ]
+ },
+ {
+  "nombre": "senal",
+  "fichero": "señal-de-apartamentos-sierra-palacio-de-naviego.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": null,
+  "estancia": "fuera",
+  "interior": false,
+  "alt": "El cartel de madera de Apartamentos Sierra, con letras verdes, cubierto de nieve",
+  "fuente": "su web: señal-de-apartamentos-sierra-palacio-de-naviego.jpg",
+  "ancho": 800,
+  "alto": 600,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.58,
+  "ficheros": [
+   "senal-480.webp",
+   "senal-480.jpg",
+   "senal-800.webp",
+   "senal-800.jpg"
+  ]
+ },
+ {
+  "nombre": "era-cama",
+  "fichero": "La-Era-principal.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "La Era: la cama de 180 con colcha verde y blanca bajo las vigas de castaño, un velux en el techo abuhardillado y una ventana pequeña con un asiento rojo",
+  "fuente": "su web: La-Era-principal.png",
+  "ancho": 800,
+  "alto": 500,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.86,
+  "ficheros": [
+   "era-cama-480.webp",
+   "era-cama-480.jpg",
+   "era-cama-800.webp",
+   "era-cama-800.jpg"
+  ]
+ },
+ {
+  "nombre": "era-velux",
+  "fichero": "apartamento-sierra-la-era.jpg",
+  "anchos": [
+   400,
+   533
+  ],
+  "apartamento": "era",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "La Era: el rincón de lectura bajo un velux, con un sillón de mimbre, las vigas del techo y la televisión sobre un mueble de madera",
+  "fuente": "su web: apartamento-sierra-la-era.jpg",
+  "ancho": 533,
+  "alto": 800,
+  "servidos": [
+   400,
+   533
+  ],
+  "nitidez": 0.95,
+  "ficheros": [
+   "era-velux-400.webp",
+   "era-velux-400.jpg",
+   "era-velux-533.webp",
+   "era-velux-533.jpg"
+  ]
+ },
+ {
+  "nombre": "era-banera",
+  "fichero": "bañera.jpg",
+  "anchos": [
+   425
+  ],
+  "apartamento": "era",
+  "estancia": "baño",
+  "interior": true,
+  "alt": "La Era: la bañera de patas, gris por fuera, junto a una pared de lajas de piedra y bajo una viga de castaño",
+  "fuente": "su web: bañera.jpg",
+  "ancho": 425,
+  "alto": 567,
+  "servidos": [
+   425
+  ],
+  "nitidez": 0.8,
+  "ficheros": [
+   "era-banera-425.webp",
+   "era-banera-425.jpg"
+  ]
+ },
+ {
+  "nombre": "era-cocina",
+  "fichero": "la-era-apartamentos-sierra.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "estancia": "cocina",
+  "interior": true,
+  "alt": "La Era: la cocina de madera bajo las vigas, con microondas y una mesa plegable con dos taburetes",
+  "fuente": "su web: la-era-apartamentos-sierra.jpg",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.99,
+  "ficheros": [
+   "era-cocina-480.webp",
+   "era-cocina-480.jpg",
+   "era-cocina-800.webp",
+   "era-cocina-800.jpg"
+  ]
+ },
+ {
+  "nombre": "era-estudio",
+  "fichero": "La-Era-3.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "La Era: el estudio, con la cocina al fondo bajo un velux, una mesa alta, un sillón de mimbre y la televisión",
+  "fuente": "su web: La-Era-3.png",
+  "ancho": 800,
+  "alto": 508,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.53,
+  "ficheros": [
+   "era-estudio-480.webp",
+   "era-estudio-480.jpg",
+   "era-estudio-800.webp",
+   "era-estudio-800.jpg"
+  ]
+ },
+ {
+  "nombre": "era-arcon",
+  "fichero": "La-Era-2.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "era",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "La Era: la cama con manta naranja y un arcón a los pies, bajo las vigas, con la puerta y el baño al fondo",
+  "fuente": "su web: La-Era-2.png",
+  "ancho": 800,
+  "alto": 508,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.51,
+  "ficheros": [
+   "era-arcon-480.webp",
+   "era-arcon-480.jpg",
+   "era-arcon-800.webp",
+   "era-arcon-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-cama",
+  "fichero": "El-Parreiro.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "El Parreiro: la cama de 135 con cabecero de forja, dos sillones, una mesita y la cocina al fondo junto a la ventana",
+  "fuente": "su web: El-Parreiro.png",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.82,
+  "ficheros": [
+   "parreiro-cama-480.webp",
+   "parreiro-cama-480.jpg",
+   "parreiro-cama-800.webp",
+   "parreiro-cama-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-sala",
+  "fichero": "apartamento-parreiro.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "El Parreiro: el rincón de estar con dos sillones estampados, una mesita y un aparador de madera ante una pared naranja",
+  "fuente": "su web: apartamento-parreiro.jpg",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.75,
+  "ficheros": [
+   "parreiro-sala-480.webp",
+   "parreiro-sala-480.jpg",
+   "parreiro-sala-800.webp",
+   "parreiro-sala-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-ventana",
+  "fichero": "El-parreiro-4.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "El Parreiro: la ventana abierta al jardín verde, entre dos sillones, con la cocina de madera a la derecha",
+  "fuente": "su web: El-parreiro-4.png",
+  "ancho": 800,
+  "alto": 511,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.47,
+  "ficheros": [
+   "parreiro-ventana-480.webp",
+   "parreiro-ventana-480.jpg",
+   "parreiro-ventana-800.webp",
+   "parreiro-ventana-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-forja",
+  "fichero": "parreiro.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "El Parreiro: la cama de 135 con cabecero de forja y una manta de punto, una mesa de madera y cuadros pequeños",
+  "fuente": "su web: parreiro.jpg",
+  "ancho": 800,
+  "alto": 450,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.7,
+  "ficheros": [
+   "parreiro-forja-480.webp",
+   "parreiro-forja-480.jpg",
+   "parreiro-forja-800.webp",
+   "parreiro-forja-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-aparador",
+  "fichero": "El-Parreiro-3.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "parreiro",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "El Parreiro: la cama y, enfrente, el aparador de madera con la televisión, la pared naranja y un sillón",
+  "fuente": "su web: El-Parreiro-3.png",
+  "ancho": 800,
+  "alto": 505,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.53,
+  "ficheros": [
+   "parreiro-aparador-480.webp",
+   "parreiro-aparador-480.jpg",
+   "parreiro-aparador-800.webp",
+   "parreiro-aparador-800.jpg"
+  ]
+ },
+ {
+  "nombre": "parreiro-bano",
+  "fichero": "baño-parreiro.jpg",
+  "anchos": [
+   400,
+   533
+  ],
+  "apartamento": "parreiro",
+  "estancia": "baño",
+  "interior": true,
+  "alt": "El Parreiro: el baño con ducha de plato, azulejo oscuro y blanco, toallero y un lavabo sobre encimera de madera",
+  "fuente": "su web: baño-parreiro.jpg",
+  "ancho": 533,
+  "alto": 800,
+  "servidos": [
+   400,
+   533
+  ],
+  "nitidez": 0.71,
+  "ficheros": [
+   "parreiro-bano-400.webp",
+   "parreiro-bano-400.jpg",
+   "parreiro-bano-533.webp",
+   "parreiro-bano-533.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-habitacion",
+  "fichero": "El-Pradín.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "El Pradín: la habitación con dos camas de 90 juntas, una pared de lajas de piedra con ventana y una lámpara de cristal",
+  "fuente": "su web: El-Pradín.png",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.86,
+  "ficheros": [
+   "pradin-habitacion-480.webp",
+   "pradin-habitacion-480.jpg",
+   "pradin-habitacion-800.webp",
+   "pradin-habitacion-800.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-sala",
+  "fichero": "El-Pradín-apartamentos-sierra.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "El Pradín: la sala con la cocina de madera a la izquierda, un sofá, una alfombra roja redonda y una pared de piedra con ventana",
+  "fuente": "su web: El-Pradín-apartamentos-sierra.png",
+  "ancho": 800,
+  "alto": 533,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.87,
+  "ficheros": [
+   "pradin-sala-480.webp",
+   "pradin-sala-480.jpg",
+   "pradin-sala-800.webp",
+   "pradin-sala-800.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-cocina",
+  "fichero": "El-pradín-4.png",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "estancia": "cocina",
+  "interior": true,
+  "alt": "El Pradín: la cocina de madera con microondas y campana, y el sofá con una manta junto a la pared de piedra",
+  "fuente": "su web: El-pradín-4.png",
+  "ancho": 800,
+  "alto": 510,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.54,
+  "ficheros": [
+   "pradin-cocina-480.webp",
+   "pradin-cocina-480.jpg",
+   "pradin-cocina-800.webp",
+   "pradin-cocina-800.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-ventana",
+  "fichero": "El-pradín-apartamentos-S.png",
+  "anchos": [
+   400,
+   554
+  ],
+  "apartamento": "pradin",
+  "estancia": "estar",
+  "interior": true,
+  "alt": "El Pradín: una ventana de madera abierta en el muro de piedra, con geranios rojos, y una mesita con una revista",
+  "fuente": "su web: El-pradín-apartamentos-S.png",
+  "ancho": 554,
+  "alto": 800,
+  "servidos": [
+   400,
+   554
+  ],
+  "nitidez": 0.46,
+  "ficheros": [
+   "pradin-ventana-400.webp",
+   "pradin-ventana-400.jpg",
+   "pradin-ventana-554.webp",
+   "pradin-ventana-554.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-bano",
+  "fichero": "baño-pradin.jpg",
+  "anchos": [
+   480,
+   800
+  ],
+  "apartamento": "pradin",
+  "estancia": "baño",
+  "interior": true,
+  "alt": "El Pradín: el lavabo blanco sobre encimera de madera con un espejo grande, toallero y secador",
+  "fuente": "su web: baño-pradin.jpg",
+  "ancho": 800,
+  "alto": 466,
+  "servidos": [
+   480,
+   800
+  ],
+  "nitidez": 0.66,
+  "ficheros": [
+   "pradin-bano-480.webp",
+   "pradin-bano-480.jpg",
+   "pradin-bano-800.webp",
+   "pradin-bano-800.jpg"
+  ]
+ },
+ {
+  "nombre": "pradin-camas",
+  "fichero": "at-sierra-el-pradc3adn-2.jpg",
+  "anchos": [
+   567
+  ],
+  "apartamento": "pradin",
+  "estancia": "dormir",
+  "interior": true,
+  "alt": "El Pradín: las dos camas juntas con colcha gris, dos mesillas, un radiador y la ventana con geranios en la pared de piedra",
+  "fuente": "su web: at-sierra-el-pradc3adn-2.jpg",
+  "ancho": 567,
+  "alto": 362,
+  "servidos": [
+   567
+  ],
+  "nitidez": 0.92,
+  "ficheros": [
+   "pradin-camas-567.webp",
+   "pradin-camas-567.jpg"
+  ]
+ }
+]

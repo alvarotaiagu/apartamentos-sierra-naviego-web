@@ -1,0 +1,21 @@
+{
+ "name": "Apartamentos Sierra",
+ "short_name": "Sierra",
+ "lang": "es",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#F5F4F1",
+ "theme_color": "#6D2A13",
+ "icons": [
+  {
+   "src": "marca/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "marca/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}

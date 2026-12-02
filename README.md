@@ -5,6 +5,15 @@ piedra de pizarra de más de 250 años, con tejado de losa y panera propia, en l
 apartamentos: La Era, El Parreiro y El Pradín. **No la han encargado.** Una sola página (`index.html`) más legales y 404.
 **En local, sin publicar y sin commits.** `noindex, nofollow` en todas las páginas. Solo castellano.
 
+> **Publicada** en https://alvarotaiagu.github.io/apartamentos-sierra-naviego-web/ (2026-12-01). Ángela la vio y echó
+> de menos la foto de la casa en la primera pantalla. Desde el 2026-12-02 hay **tres versiones más con la casa de
+> protagonista** en [`versiones/`](versiones/) (portadita para elegir en `versiones/index.html`): **A «Mundo»**
+> (`versiones/a/`, la foto que se funde en la maqueta 3D con cámara sobre raíl), **B «La casa a esta hora»**
+> (`versiones/b/`, el nombre detrás del tejado y la luz de la hora real) y **C «Cuaderno de Naviego»**
+> (`versiones/c/`, editorial, los apartamentos como capítulos). Cada una tiene su README, su `construir.mjs` y su
+> `verificar.mjs`, y lee los datos de `data/` de esta raíz. A y B cargan ficheros de la raíz (`../../`): para verlas
+> en local se sirve **esta carpeta**, no la de la versión. Esta web (la raíz) no se ha tocado.
+
 Encargo: `ENCARGO.md`. Datos: `ref/DATOS-SIERRA.md` → `data/sierra.json` (lo que no está ahí, en `PENDIENTES.md`).
 El 3D («La vuelta por Villajur») y `data/lugar-*.json` son del agente Lugar 3D: sus notas, en [`LUGAR.md`](LUGAR.md).
 

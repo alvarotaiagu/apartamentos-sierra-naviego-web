@@ -1,0 +1,99 @@
+/* Apartamentos Sierra · versión A «Mundo» · el escenario: la foto de portada, el cielo de ahora, el plan B (la vuelta
+   sobre la ortofoto del IGN, en 2D), la maqueta en 3D y sus rótulos. Va fijo (sticky) detrás de las fichas del
+   recorrido; sin la clase html.con-mundo (sin JS, «Sobria») es solo la portada, quieta, y las fichas van seguidas.
+   Capas: cielo 0 · plan B 1 · 3D 2 · velo 3 · rótulos 4 · foto 5 · mandos 6. */
+
+.recorrido { position: relative; }
+.mundo { --alto: max(100svh, 520px); position: relative; height: var(--alto); margin-bottom: calc(-1 * var(--alto)); overflow: hidden; background: var(--fondo); isolation: isolate; }
+html.con-mundo .mundo { position: sticky; top: 0; }
+
+/* el cielo de ahora (mundo.js pone --cz y --ch con el sol de Naviego; el script del head da uno de día o de noche) */
+.mundo__cielo { position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, var(--cz, #0a0f1e) 0%, var(--ch, #22284a) 62%, var(--fondo) 100%); }
+html.es-dia .mundo { --cz: #4c82c4; --ch: #cfdeea; }   /* en .mundo: el estilo en línea que pone mundo.js gana */
+
+/* el plan B: la lámina (1 px = 1 m) con la ortofoto pintada en un lienzo (nunca un <img>: no debe ser el LCP) */
+.planob { position: absolute; inset: 0; z-index: 1; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.mundo--planb .planob { opacity: var(--planob-op, 1); }
+.planob__lamina { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.planob__lamina canvas { position: absolute; display: block; max-width: none; }
+.planob__lamina svg { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
+.planob__tono { position: absolute; inset: 0; background: var(--planob-velo, rgba(8, 14, 20, .38)); pointer-events: none; }
+.pb-rio { fill: none; stroke: #7fb0c4; stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .85; }
+.pb-arroyo { fill: none; stroke: #7fb0c4; stroke-width: 1.5px; vector-effect: non-scaling-stroke; opacity: .75; }
+.pb-camino { fill: none; stroke: #F4EDE9; stroke-width: 2px; stroke-dasharray: 5 4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
+.pb-andado { fill: none; stroke: var(--acento); stroke-width: 3.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pb-casa { fill: var(--acento); stroke: var(--fondo); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pb-panera { fill: #F4EDE9; stroke: var(--fondo); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pb-edif { fill: #F4EDE9; fill-opacity: .9; stroke: var(--fondo); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.pb-cono { fill: var(--acento); fill-opacity: .16; stroke: var(--acento); stroke-width: 1.5px; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .4s ease; }
+.pb-cono.es-actual { opacity: 1; }
+.pb-ojo { fill: var(--acento); stroke: var(--fondo); stroke-width: 2px; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .4s ease; }
+.pb-ojo.es-actual { opacity: 1; }
+
+/* la maqueta en 3D */
+.mundo__lienzo { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+.mundo--3d-listo .mundo__lienzo { opacity: 1; }
+.mundo__lienzo[hidden] { display: none; }
+
+/* el velo: deja leer la portada sobre el cielo (de día, claro); se va al bajar */
+.mundo__velo { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: var(--velo, 1);
+  background: linear-gradient(90deg, rgba(14, 21, 24, .94) 0%, rgba(14, 21, 24, .86) 36%, rgba(14, 21, 24, 0) 58%); }
+@media (max-width: 899px) { .mundo__velo { background: linear-gradient(0deg, rgba(14, 21, 24, .96) 0%, rgba(14, 21, 24, .9) 42%, rgba(14, 21, 24, 0) 64%); } }
+
+/* rótulos proyectados (HTML, nítidos; aria-hidden: lo mismo está en las fichas) */
+.mundo__rotulos { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.rotulo { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+.rotulo.es-visible { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+.rotulo > span { position: absolute; left: 0; bottom: 10px; transform: translateX(-50%); display: block; padding: 4px 8px 5px; background: var(--fondo); border: 1px solid var(--linea-fuerte); color: var(--texto); font: 500 .8rem/1.15 var(--letra-texto); white-space: nowrap; }
+.rotulo > span::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 10px; background: var(--linea-fuerte); }
+.rotulo b { display: block; font-weight: 600; }
+.rotulo small { display: block; margin-top: 1px; font: 400 .72rem/1.2 var(--letra-cifras); color: var(--texto-suave); }
+.rotulo--casa > span { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+.rotulo--casa > span::after { background: var(--acento); }
+.rotulo--casa small { color: var(--sobre-acento); }
+.rotulo--cumbre > span { background: transparent; border-color: transparent; padding: 0; text-shadow: 0 1px 2px var(--fondo), 0 0 8px var(--fondo); }
+.rotulo--cumbre > span::after { display: none; }
+
+/* la foto de la portada: a su tamaño real como mucho (hueco elástico) */
+.mundo__foto { position: absolute; z-index: 5; margin: 0; display: none; opacity: var(--foto-op, 1); }
+html.es-dia .mundo__foto--dia, html:not(.es-dia):not(.es-noche) .mundo__foto--dia, html.es-noche .mundo__foto--noche { display: block; }
+.mundo__foto img { width: 100%; height: auto; outline: 1px solid rgba(244, 237, 233, .28); outline-offset: 0; }
+.mundo__foto figcaption { margin-top: 8px; font: 400 .78rem/1.3 var(--letra-cifras); color: var(--texto-suave); }
+.mundo--sin-foto .mundo__foto { visibility: hidden; }
+/* composición «al lado» (foto de 3:2): el texto a la izquierda, la foto a la derecha, centrada en el alto libre */
+.mundo__foto[data-comp="lado"] { right: var(--gutter); top: calc(var(--cabecera) + (100svh - var(--cabecera)) / 2); transform: translateY(-50%);
+  width: min(calc(var(--fw) * 1px), 50vw, calc((100svh - var(--cabecera) - 120px) * var(--fw) / var(--fh))); }
+/* composición «apilada» (foto apaisada, la de noche): la foto arriba, el texto debajo */
+.mundo__foto[data-comp="apilada"] { right: var(--gutter); top: calc(var(--cabecera) + 18px);
+  width: min(calc(var(--fw) * 1px), 100vw - 2 * var(--gutter), calc((100svh - var(--cabecera) - 330px) * var(--fw) / var(--fh))); }
+/* composición «completa» (una foto de 1920 px o más): a pantalla completa, el texto con su velo */
+.mundo__foto[data-comp="completa"] { inset: 0; width: auto; }
+.mundo__foto[data-comp="completa"] picture, .mundo__foto[data-comp="completa"] img { width: 100%; height: 100%; }
+.mundo__foto[data-comp="completa"] img { object-fit: cover; outline: 0; max-width: calc(var(--fw) * 1px); margin-inline: auto; }
+.mundo__foto[data-comp="completa"] figcaption { position: absolute; right: var(--gutter); bottom: 72px; }
+@media (max-width: 899px) {
+  .mundo__foto[data-comp="lado"], .mundo__foto[data-comp="apilada"] { left: var(--gutter); right: auto; top: calc(var(--cabecera) + 14px); transform: none;
+    width: min(calc(var(--fw) * 1px), 100vw - 2 * var(--gutter)); }
+  .mundo__foto figcaption { display: none; }
+}
+
+/* lo que se está mirando, el cielo de ahora y los mandos */
+.mundo__nota { position: absolute; z-index: 6; right: var(--gutter); top: calc(var(--cabecera) + 10px); margin: 0; max-width: min(46ch, 60vw); padding: 4px 9px; background: var(--fondo); color: var(--texto-suave); font: 400 .76rem/1.35 var(--letra-cifras); text-align: right; pointer-events: none; opacity: var(--nota-op, 0); transition: opacity .3s ease; }
+.mundo__nota:empty { display: none; }
+.mundo__vista { position: absolute; z-index: 6; right: var(--gutter); bottom: 18px; margin: 0; max-width: min(40ch, 46vw); padding: 5px 10px; background: var(--fondo); border-left: 2px solid var(--acento); color: var(--texto); font: 500 .82rem/1.3 var(--letra-texto); pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.mundo__vista.es-visible { opacity: 1; }
+.mundo__mandos { position: fixed; z-index: 40; left: var(--gutter); bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.mundo__mandos .btn { background: var(--fondo); }
+.mundo__mandos .btn[hidden] { display: none; }
+.mundo__espera { position: absolute; z-index: 6; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; font: 400 .78rem/1.3 var(--letra-cifras); color: var(--texto-suave); background: var(--fondo); padding: 3px 8px; }
+.mundo__espera:empty { display: none; }
+.mundo__fps { position: absolute; z-index: 7; left: 8px; top: calc(var(--cabecera) + 8px); margin: 0; padding: 6px 8px; background: #F4EDE9; color: #111; font: 11px/1.35 ui-monospace, Consolas, monospace; pointer-events: none; }
+@media (max-width: 899px) {
+  .mundo__vista { left: var(--gutter); right: var(--gutter); max-width: none; bottom: 64px; }
+  .mundo__nota { max-width: calc(100vw - 2 * var(--gutter)); }
+}
+
+/* sin JS o «Sobria»: la portada es una pantalla quieta; sin mandos */
+html:not(.con-mundo) .mundo__mandos, html:not(.con-mundo) .mundo__vista, html.fuera-recorrido .mundo__mandos { display: none; }
+.mundo__mandos[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .planob, .mundo__lienzo, .rotulo, .mundo__vista { transition: none; } }

@@ -1,0 +1,30 @@
+{
+ "nota": "Geometría de la portada «La casa a esta hora», en coordenadas RELATIVAS a la foto (x e y de 0 a 1, desde arriba a la izquierda). La lee scripts/portada-capas.py (el recorte del cielo y las luces de noche) y construir.mjs (dónde va el nombre y el sol). Si se cambia la foto por otra del MISMO encuadre (la original de Ángela o una retocada), no hay que tocar nada: relanzar el script. Si el encuadre cambia, retocar estos números mirando la prueba (python -I -X utf8 scripts/portada-capas.py --ver → ref/portada-ver.png).",
+ "foto": "portada",
+ "cielo": {
+  "nota": "El cielo se busca solo dentro de «zona» (lo de arriba, hasta un poco por debajo del monte); dentro, decide el color: azul claro (b ≥ azulMin y b − r ≥ azulSobreRojo) o nube (todo ≥ nubeMin). Se queda el cielo unido al borde de arriba.",
+  "zona": [[0, 0], [1, 0], [1, 0.47], [0.78, 0.40], [0.5, 0.42], [0.2, 0.62], [0, 0.62]],
+  "azulMin": 215, "azulSobreRojo": 20, "nubeMin": 205
+ },
+ "ventanas": [
+  {"nombre": "la ventana alta del hastial", "poligono": [[0.508, 0.462], [0.535, 0.462], [0.535, 0.537], [0.508, 0.537]]},
+  {"nombre": "la ventana pequeña de la izquierda", "poligono": [[0.427, 0.578], [0.450, 0.578], [0.450, 0.647], [0.427, 0.647]]},
+  {"nombre": "la ventana grande", "poligono": [[0.639, 0.614], [0.690, 0.614], [0.690, 0.718], [0.639, 0.718]]},
+  {"nombre": "la ventana del ala blanca", "poligono": [[0.883, 0.660], [0.934, 0.660], [0.934, 0.742], [0.883, 0.742]]},
+  {"nombre": "el velux del tejado", "poligono": [[0.616, 0.405], [0.652, 0.404], [0.660, 0.427], [0.622, 0.428]], "tenue": true}
+ ],
+ "faroles": [
+  {"nombre": "el farol de la izquierda de la puerta", "x": 0.485, "y": 0.582},
+  {"nombre": "el farol de la derecha de la puerta", "x": 0.564, "y": 0.587}
+ ],
+ "nombre": {
+  "nota": "El nombre gigante va DETRÁS del monte y del tejado. base = dónde cae la línea de base de las letras (alto de la foto); en la composición pequeña (foto < 1920 px) el nombre mide anchoPequena × el ancho de la foto (sin pasar del 94 % de la pantalla); en la grande, anchoGrande × el ancho de la pantalla.",
+  "base": 0.47, "anchoPequena": 2.0, "anchoGrande": 0.78
+ },
+ "encuadreEstrecho": 0.66,
+ "encuadreNota": "En pantallas más estrechas que la foto (móvil), la foto va a su tamaño y se recorta de lado: encuadreEstrecho es el punto de la foto (0-1, de izquierda a derecha) que queda en el centro de la pantalla. 0,66 deja fuera el árbol grande de la izquierda, que taparía la S.",
+ "camara": {
+  "nota": "SUPUESTO (por comprobar con Ángela o en el sitio): la foto mira hacia el nordeste, desde el jardín (al suroeste de la casa) hacia el valle. Solo decide de qué lado entra la luz sobre la foto y dónde se dibuja el sol en el cielo; las horas del sol no dependen de esto.",
+  "rumbo": 40, "campo": 70
+ }
+}
